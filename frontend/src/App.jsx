@@ -12,6 +12,9 @@ import HomePage from './pages/HomePage';
 import CheckoutPage from './pages/CheckoutPage';
 import AuthPage from './pages/AuthPage';
 import MyBookingsPage from './pages/MyBookingsPage';
+import AccountPage from './pages/AccountPage';
+import ContactPage from './pages/ContactPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -181,6 +184,17 @@ export default function App() {
               }
             />
             <Route
+              path="/account"
+              element={
+                user ? (
+                  <AccountPage user={user} />
+                ) : (
+                  <Navigate to="/login?redirect=/account" replace />
+                )
+              }
+            />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route
               path="/admin"
               element={
                 !user ? (
@@ -192,7 +206,7 @@ export default function App() {
                 )
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
       </div>
