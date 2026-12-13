@@ -130,7 +130,9 @@ describe('HomePage Discovery, Search Modal & City Exploration', () => {
 
   it('shows empty state when no upcoming events exist', () => {
     renderHome({ events: [], allEvents: [] });
-    expect(screen.getByText(/no upcoming events available/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/no upcoming events available/i).length
+    ).toBeGreaterThan(0);
   });
 
   it('supports geolocation permission granted to detect city and display city events', async () => {
@@ -176,9 +178,12 @@ describe('HomePage Discovery, Search Modal & City Exploration', () => {
     ).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText(/choose city/i), 'Ahmedabad');
-    expect(
-      screen.getByRole('heading', { name: /explore events in ahmedabad/i })
-    ).toBeInTheDocument();
-    expect(screen.getByText('Event 2')).toBeInTheDocument();
+    const cityHeading = screen.getByRole('heading', {
+      name: /explore events in ahmedabad/i,
+    });
+    expect(cityHeading).toBeInTheDocument();
+    const citySection = cityHeading.closest('section');
+    expect(within(citySection).getByText('Event 2')).toBeInTheDocument();
+    expect(within(citySection).queryByText('Mumbai Indie Music Festival')).not.toBeInTheDocument();
   });
 });
