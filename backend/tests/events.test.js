@@ -15,7 +15,7 @@ describe('Events API', () => {
   let userToken;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
     process.env.JWT_SECRET = 'test_jwt_secret';
     adminToken = jwt.sign(
       { id: 1, email: 'admin@example.com', role: 'admin' },
@@ -185,6 +185,47 @@ describe('Events API', () => {
       expect(pool.query).toHaveBeenCalledTimes(1);
       expect(pool.query.mock.calls[0][0]).toContain('name ILIKE $1 OR venue ILIKE $1 OR category ILIKE $1');
       expect(pool.query.mock.calls[0][1]).toEqual(['%Mumbai%']);
+    });
+  });
+
+  describe('GET /api/events/:id', () => {
+    it('returns 200 with the event details when found', async () => {
+      pool.query.mockResolvedValueOnce({
+        rows: [
+          {
+            id: 1,
+            event_code: 'EVT-001',
+            name: 'Tech Conference 2026',
+            venue: 'Main Auditorium',
+            category: 'Technology',
+            event_datetime: '2026-12-20T18:00:00.000Z',
+            ticket_price: '49.99',
+            total_seats: 100,
+            seats_available: 100,
+          },
+        ],
+      });
+
+      const res = await request(app).get('/api/events/1');
+
+      expect(res.status).toBe(200);
+      expect(res.body.event).toBeDefined();
+      expect(res.body.event.id).toBe(1);
+    });
+
+    it('returns 404 when event ID does not exist', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [] });
+
+      const res = await request(app).get('/api/events/9999');
+
+      expect(res.status).toBe(404);
+    });
+
+    it('returns 400 for non-integer event ID', async () => {
+      const res = await request(app).get('/api/events/not-a-number');
+
+      expect(res.status).toBe(400);
+      expect(pool.query).not.toHaveBeenCalled();
     });
   });
 

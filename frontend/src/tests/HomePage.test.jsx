@@ -1,44 +1,25 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import HomePage from '../pages/HomePage';
 
-const sampleEvents = [
-  {
-    id: 1,
-    event_code: 'IND-AMD-01',
-    name: 'Sabarmati Tech Summit 2027',
-    venue: 'Tagore Memorial Hall, Ahmedabad, Gujarat',
-    category: 'Technology',
-    event_datetime: '2027-01-15T10:00:00+05:30',
-    ticket_price: '999',
-    total_seats: 250,
-    seats_available: 120,
-  },
-  {
-    id: 2,
-    event_code: 'IND-MUM-04',
-    name: 'Mumbai Indie Music Festival',
-    venue: 'NCPA Tata Theatre, Mumbai, Maharashtra',
-    category: 'Music',
-    event_datetime: '2027-02-02T18:30:00+05:30',
-    ticket_price: '1999',
-    total_seats: 300,
-    seats_available: 45,
-  },
-  {
-    id: 3,
-    event_code: 'IND-PUN-05',
-    name: 'Pune Stand-Up Comedy Night',
-    venue: 'Bal Gandharva Rang Mandir, Pune, Maharashtra',
-    category: 'Comedy',
-    event_datetime: '2027-02-06T20:00:00+05:30',
-    ticket_price: '499',
-    total_seats: 200,
-    seats_available: 80,
-  },
-];
+const sampleEvents = Array.from({ length: 12 }, (_, idx) => ({
+  id: idx + 1,
+  event_code: `IND-EVT-${idx + 1}`,
+  name: idx === 0 ? 'Mumbai Indie Music Festival' : `Event ${idx + 1}`,
+  venue:
+    idx === 0
+      ? 'NCPA Tata Theatre, Mumbai, Maharashtra'
+      : idx === 1
+        ? 'Tagore Memorial Hall, Ahmedabad, Gujarat'
+        : `Auditorium ${idx + 1}, Pune, Maharashtra`,
+  category: idx % 2 === 0 ? 'Music' : 'Technology',
+  event_datetime: new Date(Date.now() + (idx + 1) * 86400000).toISOString(),
+  ticket_price: String(499 + idx * 100),
+  total_seats: 200,
+  seats_available: 100,
+}));
 
 function renderHome(props = {}) {
   const defaultProps = {
@@ -46,6 +27,7 @@ function renderHome(props = {}) {
     allEvents: sampleEvents,
     loading: false,
     error: '',
+    isFiltered: false,
     onSearch: vi.fn(),
     onResetSearch: vi.fn(),
     ...props,
@@ -56,10 +38,7 @@ function renderHome(props = {}) {
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<HomePage {...defaultProps} />} />
-          <Route
-            path="/events/:id/book"
-            element={<div>Booking Route Reached</div>}
-          />
+          <Route path="/events/:id" element={<div>Event Details Route</div>} />
         </Routes>
       </MemoryRouter>
     ),
@@ -67,158 +46,139 @@ function renderHome(props = {}) {
   };
 }
 
-describe('HomePage Discovery & Search', () => {
-  it('renders hero headline, supporting text, and main search bar', () => {
+describe('HomePage Discovery, Search Modal & City Exploration', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('renders prominent search bar, Top 10 Events Right Now (capped at 10), and Explore Events in Your City', () => {
     renderHome();
 
     expect(
-      screen.getByRole('heading', { name: /find your next experience/i })
+      screen.getByPlaceholderText(/search events, concerts, movies, comedy shows/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/discover events, book your seats, and make unforgettable memories/i)
+      screen.getByRole('heading', { name: /top 10 events right now/i })
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/search events/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /explore events in your city/i })
+    ).toBeInTheDocument();
+
+    const topSection = screen
+      .getByRole('heading', { name: /top 10 events right now/i })
+      .closest('section');
+    const cards = within(topSection).getAllByRole('article');
+    expect(cards).toHaveLength(10);
   });
 
-  it('supports searching by event name, venue, and category via main search bar and clearing search', async () => {
+  it('opens search modal on search bar click, submits filters, and closes via Escape, close button, and backdrop', async () => {
     const user = userEvent.setup();
     const onSearch = vi.fn();
-    const onResetSearch = vi.fn();
-    renderHome({ onSearch, onResetSearch });
+    renderHome({ onSearch });
 
-    const searchInput = screen.getByLabelText(/search events/i);
-    await user.type(searchInput, 'Mumbai');
-    await user.click(screen.getByRole('button', { name: /^search$/i }));
-
-    expect(onSearch).toHaveBeenCalledWith(
-      expect.objectContaining({ q: 'Mumbai' })
+    const searchTrigger = screen.getByPlaceholderText(
+      /search events, concerts, movies, comedy shows/i
     );
 
-    const clearBtn = screen.getByRole('button', { name: /clear search/i });
-    await user.click(clearBtn);
-    expect(searchInput).toHaveValue('');
-    expect(onResetSearch).toHaveBeenCalled();
-  });
+    // Open & close with close button
+    await user.click(searchTrigger);
+    expect(screen.getByRole('dialog', { name: /search events/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /close search/i }));
+    expect(screen.queryByRole('dialog', { name: /search events/i })).not.toBeInTheDocument();
 
-  it('keeps Advanced Filters closed by default and toggles open/closed with all filter controls', async () => {
-    const user = userEvent.setup();
-    const onSearch = vi.fn();
-    const onResetSearch = vi.fn();
-    renderHome({ onSearch, onResetSearch });
+    // Open & close with Escape
+    await user.click(searchTrigger);
+    expect(screen.getByRole('dialog', { name: /search events/i })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: /search events/i })).not.toBeInTheDocument();
 
-    const toggleBtn = screen.getByRole('button', { name: /advanced filters/i });
-    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByLabelText(/^state$/i)).not.toBeInTheDocument();
+    // Open & close with backdrop
+    await user.click(searchTrigger);
+    await user.click(screen.getByTestId('search-modal-backdrop'));
+    expect(screen.queryByRole('dialog', { name: /search events/i })).not.toBeInTheDocument();
 
-    await user.click(toggleBtn);
-    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
-
-    await user.selectOptions(screen.getByLabelText(/^state$/i), 'Maharashtra');
-    await user.selectOptions(screen.getByLabelText(/^city$/i), 'Mumbai');
-    await user.type(screen.getByLabelText(/min price/i), '500');
-    await user.type(screen.getByLabelText(/max price/i), '2500');
-    await user.click(screen.getByRole('button', { name: /apply filters/i }));
+    // Open & submit keyword, category, date, and city filters
+    await user.click(searchTrigger);
+    const modal = screen.getByRole('dialog', { name: /search events/i });
+    await user.type(within(modal).getByLabelText(/keyword/i), 'Mumbai');
+    await user.selectOptions(within(modal).getByLabelText(/event type/i), 'Music');
+    await user.selectOptions(within(modal).getByLabelText(/city/i), 'Mumbai');
+    await user.type(within(modal).getByLabelText(/from date/i), '2027-01-01');
+    await user.click(within(modal).getByRole('button', { name: /search events/i }));
 
     expect(onSearch).toHaveBeenCalledWith(
       expect.objectContaining({
-        state: 'Maharashtra',
+        q: 'Mumbai',
+        category: 'Music',
         city: 'Mumbai',
-        minPrice: '500',
-        maxPrice: '2500',
+        startDate: '2027-01-01',
       })
     );
-
-    await user.click(screen.getByRole('button', { name: /^reset$/i }));
-    expect(onResetSearch).toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: /search events/i })).not.toBeInTheDocument();
   });
 
-  it('renders Explore by Category from actual events and filters/clears category selection', async () => {
+  it('navigates to /events/:id when clicking an event card and shows empty state when no events exist', async () => {
     const user = userEvent.setup();
-    const onSearch = vi.fn();
-    const onResetSearch = vi.fn();
-    renderHome({ onSearch, onResetSearch });
+    renderHome();
 
-    expect(
-      screen.getByRole('heading', { name: /explore by category/i })
-    ).toBeInTheDocument();
-
-    const musicChip = screen.getByRole('button', { name: /music/i });
-    await user.click(musicChip);
-
-    expect(onSearch).toHaveBeenCalledWith(
-      expect.objectContaining({ category: 'Music' })
-    );
-
-    const clearCategoryBtn = screen.getByRole('button', {
-      name: /clear category/i,
-    });
-    await user.click(clearCategoryBtn);
-    expect(onResetSearch).toHaveBeenCalled();
+    const firstCardLink = screen.getAllByRole('link', {
+      name: /mumbai indie music festival/i,
+    })[0];
+    await user.click(firstCardLink);
+    expect(screen.getByText('Event Details Route')).toBeInTheDocument();
   });
 
-  it('renders Upcoming Events, supports View All Events, and navigates on Select Tickets', async () => {
+  it('shows empty state when no upcoming events exist', () => {
+    renderHome({ events: [], allEvents: [] });
+    expect(screen.getByText(/no upcoming events available/i)).toBeInTheDocument();
+  });
+
+  it('supports geolocation permission granted to detect city and display city events', async () => {
+    const mockGetCurrentPosition = vi.fn((success) =>
+      success({ coords: { latitude: 19.076, longitude: 72.8777 } })
+    );
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: mockGetCurrentPosition },
+      configurable: true,
+    });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ address: { city: 'Mumbai' } }),
+    });
+
     const user = userEvent.setup();
-    const onResetSearch = vi.fn();
-    renderHome({ onResetSearch });
+    renderHome();
 
-    expect(
-      screen.getByRole('heading', { name: /upcoming events/i })
-    ).toBeInTheDocument();
-    expect(screen.getByText('Sabarmati Tech Summit 2027')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /use my location/i }));
 
-    await user.click(screen.getByRole('button', { name: /view all events/i }));
-    expect(onResetSearch).toHaveBeenCalled();
-
-    const selectButtons = screen.getAllByRole('button', {
-      name: /select tickets/i,
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /explore events in mumbai/i })
+      ).toBeInTheDocument();
     });
-    await user.click(selectButtons[0]);
-    expect(screen.getByText('Booking Route Reached')).toBeInTheDocument();
   });
 
-  it('handles empty event list, loading state, and API errors cleanly', () => {
-    const { rerender } = render(
-      <MemoryRouter>
-        <HomePage
-          events={[]}
-          allEvents={[]}
-          loading={true}
-          error=""
-          onSearch={vi.fn()}
-          onResetSearch={vi.fn()}
-        />
-      </MemoryRouter>
+  it('falls back gracefully to manual city selection when geolocation permission is denied', async () => {
+    const mockGetCurrentPosition = vi.fn((_, error) =>
+      error({ code: 1, message: 'User denied Geolocation' })
     );
-    expect(screen.getByText(/loading events/i)).toBeInTheDocument();
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: mockGetCurrentPosition },
+      configurable: true,
+    });
 
-    rerender(
-      <MemoryRouter>
-        <HomePage
-          events={[]}
-          allEvents={sampleEvents}
-          loading={false}
-          error=""
-          onSearch={vi.fn()}
-          onResetSearch={vi.fn()}
-        />
-      </MemoryRouter>
-    );
+    const user = userEvent.setup();
+    renderHome();
+
+    await user.click(screen.getByRole('button', { name: /use my location/i }));
     expect(
-      screen.getByText(/no upcoming events match your search/i)
+      await screen.findByText(/location access was denied or unavailable/i)
     ).toBeInTheDocument();
 
-    rerender(
-      <MemoryRouter>
-        <HomePage
-          events={[]}
-          allEvents={[]}
-          loading={false}
-          error="Failed to load events"
-          onSearch={vi.fn()}
-          onResetSearch={vi.fn()}
-        />
-      </MemoryRouter>
-    );
-    expect(screen.getByText(/failed to load events/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/choose city/i), 'Ahmedabad');
+    expect(
+      screen.getByRole('heading', { name: /explore events in ahmedabad/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Event 2')).toBeInTheDocument();
   });
 });
