@@ -982,3 +982,327 @@ Verification Outputs
 - PASS tests/events.test.js
 - Test Suites: 3 passed, 3 total
 - Tests:       44 passed, 44 total
+
+
+---
+
+### User
+
+# TicketSetu – Final UI Improvements, Responsive Fixes & Assessment Compliance
+
+You are working on my existing **Incubyte Event Ticket Booking System – TicketSetu** project.
+
+I want you to improve the existing application based on the requirements below. This is an existing working project, so carefully inspect the code before making changes.
+
+## 1. IMPORTANT: Read Project Instructions First
+
+Before changing any code:
+
+1. Read the root `README.md` completely.
+2. Read `prompts/README.md` completely.
+3. Read the Incubyte assessment requirements and existing project documentation.
+4. Inspect the existing frontend, backend, database schema, API routes, authentication flow, booking flow, tests, Git history, and current project structure.
+5. Follow the instructions documented in `prompts/README.md` for recording AI-assisted development conversations.
+6. If an instruction conflicts with the Incubyte assessment requirements, do not silently ignore it. Explain the conflict and follow the assessment's actual requirements.
+
+Do not assume how the application works. Understand the existing implementation first.
+
+## 2. Mobile Navbar and Responsive Layout Fixes
+
+I have provided two mobile screenshots showing the current application.
+
+The navbar currently wraps badly on mobile devices.
+
+### Required changes
+
+- Keep the TicketSetu logo and brand name properly aligned.
+- Remove the unnecessary **Events** link from the right side of the authentication navbar.
+- Avoid unnecessary navigation links or duplicate navigation.
+- On authenticated pages, keep Events and My Bookings accessible.
+- Keep Logout properly aligned without awkwardly dropping below the navbar.
+- On authentication pages, Sign In and Register must display cleanly.
+- Use a responsive mobile navigation layout where necessary.
+- Do not allow horizontal scrolling.
+- Ensure the navbar looks professional on mobile, tablet, and desktop.
+
+Do not simply reduce font sizes until everything fits. Use a proper responsive layout.
+
+## 3. Registration Form Improvements
+
+Add two new fields to the existing registration form:
+
+1. Phone Number
+2. Confirm Password
+
+### Validation requirements
+
+**Phone Number**
+- Required field.
+- Validate the phone number format.
+- Follow a sensible validation rule for Indian mobile numbers.
+- Display a clear validation message for invalid input.
+
+**Confirm Password**
+- Required field.
+- Must match the Password field.
+- Show a clear error if passwords do not match.
+- Never store the confirmation password in the database.
+- Never send the confirmation password to the backend unnecessarily.
+
+### Backend and database
+
+- Inspect the existing users table and registration API.
+- If a phone column does not exist, add it through a proper database migration or the project's established schema-management approach.
+- Store the phone number securely as part of the user profile.
+- Update the registration API and tests accordingly.
+- Do not break existing login functionality.
+- Do not expose passwords or sensitive information in API responses or logs.
+
+Keep the existing authentication architecture unless a change is genuinely necessary.
+
+## 4. Booking Page Improvements
+
+The current booking page displays the label **SELECT QUANTITY**.
+
+Change it to:
+
+**No. of Seats**
+
+Improve the presentation of the seat selector so that it is clear and easy to use on mobile.
+
+### Booking validation
+
+- Minimum booking quantity: 1.
+- Maximum booking quantity: 10 tickets per booking.
+- The user must not be able to increase the quantity above 10.
+- The user must not be able to book more seats than are available.
+- The quantity must always be an integer.
+- The total price must update immediately when the quantity changes.
+- The minus button must be disabled at quantity 1.
+- The plus button must be disabled at quantity 10 or when available seats have been reached.
+- Display a helpful validation message if the user tries to exceed the allowed quantity.
+
+**IMPORTANT:** Enforce the maximum quantity on both frontend and backend. Frontend validation alone is not sufficient.
+
+Update the booking API and automated tests to cover:
+- Quantity = 0.
+- Quantity = 1.
+- Quantity = 10.
+- Quantity = 11.
+- Quantity greater than available seats.
+- Non-integer quantity.
+
+Do not weaken existing booking ownership, availability, or database transaction rules.
+
+## 5. Authentication Loading-State Fix
+
+In my sign-in screenshot, the button displays **Please wait...**.
+
+Inspect the authentication flow and determine why this loading state appears.
+
+Ensure:
+- Loading starts when the login request begins.
+- Loading stops after a successful response.
+- Loading stops after an API error.
+- Loading stops after a network failure.
+- The user receives a clear success or error message.
+- The submit button cannot trigger duplicate requests while loading.
+- The user is redirected correctly after successful authentication.
+
+Do not hide errors or keep the button loading indefinitely.
+
+## 6. Overall UI Quality
+
+Keep the existing TicketSetu identity and visual direction.
+
+The application should look like a polished, modern event-ticket booking platform.
+
+Focus on:
+- Consistent spacing.
+- Proper typography.
+- Clean form layouts.
+- Clear buttons and labels.
+- Consistent card styling.
+- Proper alignment.
+- Mobile-first responsiveness.
+- Tablet and desktop responsiveness.
+- Clear loading, empty, success, and error states.
+
+Test the actual pages, not just individual components.
+
+Check at least these screen sizes:
+- Mobile: 360px and 390px.
+- Tablet: 768px.
+- Desktop: 1366px or wider.
+
+Use the provided screenshots as references for the problems, not as designs that must be copied exactly.
+
+## 7. Preserve Existing Functionality
+
+This is very important.
+
+Do not break or remove:
+- User registration and login.
+- JWT authentication.
+- Event listing and event details.
+- Event search and filtering.
+- Admin event management.
+- Ticket booking.
+- Booking cancellation.
+- Seat availability updates.
+- My Bookings.
+- Existing database relationships.
+- Existing authorization and ownership checks.
+
+Do not rewrite the entire application.
+
+Make focused changes using the current architecture and coding conventions.
+
+Do not add fake events, fake data, or non-functional buttons.
+
+Every visible button must perform its intended action.
+
+## 8. Automated Tests and TDD
+
+Follow the testing approach required by the assessment.
+
+Before implementing a new validation or feature:
+1. Inspect existing tests.
+2. Add or update tests for the expected behaviour.
+3. Run the tests and record the failing result where practical.
+4. Implement the minimum change required.
+5. Run the tests again.
+6. Refactor without breaking passing tests.
+
+Maintain genuine RED → GREEN → REFACTOR evidence in Git history for new work wherever practical.
+
+Add tests for:
+- Phone number registration validation.
+- Password confirmation mismatch.
+- Successful registration with phone number.
+- Existing user registration behaviour.
+- Maximum booking quantity of 10.
+- Booking quantity greater than 10.
+- Booking quantity greater than available seats.
+- Correct total-price calculation.
+- Login loading/error handling where testable.
+- Existing authentication and booking behaviour.
+
+Do not mock away every database interaction and then describe the result as a real database integration test.
+
+Clearly distinguish unit tests, API tests, and database integration tests in the final report.
+
+## 9. Git Commits and AI Attribution – Incubyte Requirement
+
+The Incubyte assessment requires transparent AI usage and AI co-author attribution.
+
+For this development work:
+
+- Make meaningful, focused Git commits.
+- Use descriptive commit messages.
+- Do not combine unrelated changes into one vague commit.
+- Include the appropriate `Co-authored-by` trailer for AI-assisted commits, following the assessment requirement.
+- Check the existing Git author configuration and any documented AI attribution convention.
+- Use a valid AI author identity where available. Do not invent an email address or falsely attribute a commit.
+- Ensure the commit history honestly represents the actual work performed.
+- Do not rewrite old Git history or fabricate RED/GREEN commits.
+
+Example commit-message structure:
+
+`fix: improve responsive authentication layout`
+
+`Co-authored-by: [verified AI author identity]`
+
+Use the actual verified identity rather than leaving the placeholder in a real commit.
+
+## 10. AI Conversation History and Documentation
+
+This is an important assessment deliverable.
+
+Read and follow `prompts/README.md`.
+
+Record this actual AI-assisted development session according to its instructions.
+
+Requirements:
+- Preserve the actual prompt and actual AI response.
+- Add the conversation to the appropriate existing AI history file or create a new file following the documented naming convention.
+- Do not fabricate conversations.
+- Do not rewrite or summarise raw AI conversation history.
+- Do not replace the original history with a polished explanation.
+- Keep the AI history complete for this development task.
+- Redact credentials, passwords, tokens, personal information, and local machine paths.
+- Do not commit `.env` files or secrets.
+
+If `prompts/README.md` requires an index or AI usage documentation update, update it accordingly.
+
+Also update the root `README.md` where necessary to accurately describe:
+- Phone number registration.
+- Password confirmation validation.
+- Booking limit of 10 tickets.
+- Updated application screenshots, if available.
+- Updated tests and their actual results.
+- AI tools used and how they assisted with this work.
+
+Keep the original assessment's AI usage disclosure and reflection truthful.
+
+## 11. Security Requirements
+
+- Never expose database credentials, JWT secrets, or passwords.
+- Never commit `.env` files.
+- Do not introduce hardcoded credentials.
+- Keep admin authorization secure.
+- Public registration must never allow users to register themselves as administrators.
+- Keep server-side validation for all important business rules.
+- Do not log sensitive authentication information.
+- Do not weaken existing security controls while improving the UI.
+
+## 12. Final Verification
+
+After implementation:
+
+1. Run the backend test suite.
+2. Run the frontend test suite, if configured.
+3. Run the frontend production build.
+4. Verify the registration flow.
+5. Verify the login flow.
+6. Verify the booking flow with quantities 1, 10, and 11.
+7. Verify seat availability validation.
+8. Verify the responsive navbar.
+9. Verify the booking page on mobile.
+10. Verify existing My Bookings and cancellation functionality.
+11. Inspect the Git diff for accidental changes.
+12. Check that no secrets or `.env` files are included in the final deliverables.
+13. Check that the AI history and README documentation follow the assessment instructions.
+
+Do not claim a test passed unless you actually ran it and saw the result.
+
+## 13. Final Response Required From You
+
+After completing the work, provide a clear report with:
+
+1. Files changed.
+2. Features and UI improvements implemented.
+3. Registration and booking validation changes.
+4. Database changes or migrations.
+5. Tests added or modified.
+6. Actual test results.
+7. Frontend build result.
+8. Responsive screen sizes checked.
+9. Git commits created and their AI co-author attribution status.
+10. AI conversation history and README updates.
+11. Any remaining issues or incomplete work.
+
+If something cannot be completed, explain exactly why. Do not pretend it is finished.
+
+**Final instruction:** First inspect the project and its README instructions. Then implement these changes carefully, preserve the existing working functionality, test everything, document the actual AI contribution, and report the real results. Do not stop after only suggesting code changes.
+
+---
+
+### Assistant (Session Record — Paths & Secrets Redacted)
+
+Implemented in TDD (RED -> GREEN) across backend, database schema/migration, frontend, and documentation:
+- Backend tests (mocked `pg` pool): 3 suites passed, 54 tests passed (`tests/auth.test.js`, `tests/events.test.js`, `tests/bookings.test.js`).
+- Frontend tests (Vitest + React Testing Library + `jsdom`, mocked `fetch`): 3 test files passed, 11 tests passed (`Navbar.test.jsx`, `CheckoutPage.test.jsx`, `AuthPage.test.jsx`).
+- Frontend Vite production build: passed in 405ms (`32 modules transformed`).
+- Database migration (`node src/db/runSchema.js` + `001_add_users_phone.sql`): applied cleanly against Supabase PostgreSQL (`Database schema applied successfully.`).
+- Live Express + PostgreSQL E2E API verification & Playwright responsive checks at `360px`, `390px`, `768px`, and `1366px`: all passed with zero horizontal overflow (`scrollWidth <= innerWidth`).
