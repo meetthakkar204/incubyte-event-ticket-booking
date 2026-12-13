@@ -10,37 +10,37 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
 
 ## Technology Stack & Architecture
 
-- **Frontend (`frontend/`):** React 19, Vite, React Router DOM (`BrowserRouter`), Tailwind CSS v4, Vitest + React Testing Library.
-- **Backend (`backend/`):** Node.js, Express 5, `pg` (node-postgres with parameterized SQL & row-level transactions), `bcrypt`, `jsonwebtoken`, Jest + Supertest.
+- **Frontend (`frontend/`):** React 19, Vite, React Router DOM (`BrowserRouter`), Tailwind CSS v4 (class-based `dark:` variant), Vitest + React Testing Library.
+- **Backend (`backend/`):** Node.js, Express 5, `pg` (node-postgres with parameterized SQL & explicit row-level transactions), `bcrypt`, `jsonwebtoken`, Jest + Supertest.
 - **Database:** Supabase PostgreSQL (`users`, `events`, `bookings` tables with foreign keys and `CHECK` constraints).
-- **Deployment:** `backend/` and `frontend/` are deployed as separate Vercel projects. `VITE_API_URL` in the frontend Vercel project points to `https://ticketsetu-backend.vercel.app`. `frontend/vercel.json` rewrites all SPA routes (`/(.*)`) to `/index.html` so refreshing nested routes works without 404 errors.
+- **Deployment:** `backend/` and `frontend/` are deployed as separate Vercel projects. `VITE_API_URL` in the frontend Vercel project points to `https://ticketsetu-backend.vercel.app`. [frontend/vercel.json](./frontend/vercel.json) rewrites all SPA routes (`/(.*)`) to `/index.html` so refreshing nested routes never returns a 404.
 
 ## Features & Business Rules
 
-- **Authentication & Registration:**
-  - Public registration (`POST /api/auth/register`) requires `name`, `email`, **Phone Number** (validated as a 10-digit Indian mobile number starting with `6–9` after stripping optional `+91`/`91`/`0` and separators), and `password` (min 6 characters).
-  - The registration form validates **Confirm Password** client-side and never sends or stores it on the backend.
-  - Public registration always assigns `role = 'user'`, ignoring any `role` field supplied in the request payload.
-  - Login (`POST /api/auth/login`) verifies credentials with `bcrypt.compare`, returns a signed JWT, handles request timeouts cleanly via `AbortController`, and disables duplicate submissions while loading.
-- **Homepage Event Discovery & Filtering:**
-  - Hero section (*"Find Your Next Experience"*) with a unified search bar querying event name, venue, or category (`GET /api/events/search?q=...`) and a clear search action.
-  - Collapsible **Advanced Filters** panel (closed by default) supporting **State** (all 28 Indian States + 8 Union Territories), cascading **City**, **Category**, **Min/Max Price (`₹`)**, **Event Date**, and **Sort By** (`Soonest Date`, `Price: Low to High`, `Price: High to Low`, `Most Seats Available`), plus **Reset** and active filter chips.
-  - **Explore by Category** section derived dynamically from upcoming events, allowing one-click category filtering and clearing.
-  - **Upcoming Events** grid with **View All Events**, loading/empty/error states, seat availability bars, `₹` pricing, and **Select Tickets** / **Sold Out** / **Event Started** actions.
+- **Homepage Event Discovery & Search Modal:**
+  - Clean page structure: **Header** → **Main Event Search Bar** → **Explore Events** (*Top 10 Events Right Now* + *Explore Events in Your City*) → **Footer**.
+  - Clicking the prominent search bar (`"Search events, concerts, movies, comedy shows..."`) opens an accessible **Search Modal** supporting keyword (`q` across event name, venue, or category), Event Type/Category, State (all 28 Indian States + 8 Union Territories), City, Date Range (`startDate` / `endDate`), Price Range (`₹`), and Sorting, with input validation and `Escape`/backdrop/close button support.
+  - **Top 10 Events Right Now:** Uses an honest, deterministic rule selecting up to the **10 soonest upcoming real events** (`ORDER BY event_datetime ASC`) from the database/API—no invented events or fake popularity rankings.
+  - **Explore Events in Your City:** Explains why location access is helpful before requesting browser geolocation; on permission grant, reverse-geocodes via OpenStreetMap Nominatim (without storing precise coordinates) to filter city events; on denial or unavailability, provides a clean manual city dropdown fallback.
+- **Individual Event Details Page (`/events/:id`):**
+  - Clicking any event card opens its dedicated event details page (`GET /api/events/:id` with state/list fallback), featuring a two-column desktop / single-column mobile layout, category-themed `EventCover` fallback poster when no `cover_image` is present, schedule & venue details, cancellation policy summary, and an interactive **Booking Panel** (`No. of Seats` 1–10, immediate `₹` total price, and **Book Tickets** redirecting guests through `/login?redirect=/events/:id/book&tickets=...`).
 - **Right-Side Application Drawer & Navigation:**
-  - Clean single-row top navbar with the **TicketSetu** logo and an accessible **"Open navigation menu"** button (no top Logout button).
-  - Slide-in right-side drawer with backdrop, close button, Escape-key closing, body scroll lock, and role-based menu items:
-    - **Buyers:** Home / Events (`/`), Account (`/account`), My Bookings (`/my-bookings`), Contact Us (`/contact`), and Logout.
-    - **Admins:** Home / Events (`/`), Account (`/account`), Admin Console (`/admin`), Contact Us (`/contact`), and Logout.
-    - **Guests:** Home / Events (`/`), Sign In (`/login`), Register (`/register`), and Contact Us (`/contact`).
-  - Dedicated **404 Page Not Found** view (`*`) for unknown routes.
-- **Transactional Ticket Booking & Cancellation:**
-  - Checkout (`/events/:id/book`) features a **`No. of Seats`** stepper enforcing **1 to 10 seats per booking** (capped by `seats_available`) with immediate `₹` total-price calculation and confirmation modal.
-  - The backend (`POST /api/events/:id/book`) enforces `1 <= tickets <= 10` as a whole integer before starting an explicit PostgreSQL transaction (`BEGIN` / `SELECT ... FOR UPDATE` / `COMMIT` / `ROLLBACK`), rejecting past events (`400`) and insufficient seats (`409`).
-  - Authenticated buyers can view their bookings (`GET /api/bookings/me`) and cancel upcoming confirmed bookings (`POST /api/bookings/:id/cancel`), restoring `seats_available` transactionally.
-- **Admin Event Management (`/admin`):**
-  - Protected by `authenticate` and `requireAdmin` middleware (`401`/`403`).
-  - Admins can create, edit, delete events (rejecting past `event_datetime` with `400` and duplicate `event_code` with `409`), and add seats (`POST /api/events/:id/add-seats`).
+  - Single-row responsive top navbar with the **TicketSetu** logo, theme toggle, guest `Sign In` / `Register` links, and an accessible **"Open navigation menu"** button (no permanent Logout button in the top navbar).
+  - Slide-in right-side drawer with backdrop, close button, `Escape` closing, body scroll lock, appearance switcher, and role-based links:
+    - **Buyers:** Home / Explore Events (`/`), Account (`/account`), My Bookings (`/my-bookings`), Contact Us (`/contact`), and Logout.
+    - **Admins:** Home / Explore Events (`/`), Account (`/account`), Admin Console (`/admin`), Contact Us (`/contact`), and Logout.
+    - **Guests:** Home / Explore Events (`/`), Sign In (`/login`), Register (`/register`), and Contact Us (`/contact`).
+  - Includes a dedicated **404 Page Not Found** view (`*`) for unknown routes.
+- **Light, Dark & System Theme System:**
+  - Supports **Light**, **Dark**, and **System** (default) modes via `ThemeContext` and `prefers-color-scheme`, persisted in `localStorage` (`ticketsetu-theme`), with an inline script in `frontend/index.html` to prevent a flash of the wrong theme on load.
+- **Authentication & Registration:**
+  - Public registration (`POST /api/auth/register`) requires `name`, `email`, **Phone Number** (validated as a 10-digit Indian mobile number starting with `6–9`), and `password` (min 6 characters). **Confirm Password** is validated client-side only and never sent or stored.
+  - Public registration always assigns `role = 'user'`, ignoring any client-supplied `role`.
+  - Login (`POST /api/auth/login`) uses `bcrypt.compare` and JWT, prevents duplicate submits while loading, and enforces a 15-second `AbortController` timeout.
+- **Transactional Ticket Booking, Cancellation & Admin Management:**
+  - `POST /api/events/:id/book` enforces whole integers `1 <= tickets <= 10` on both frontend and backend inside an explicit PostgreSQL transaction (`BEGIN` / `SELECT ... FOR UPDATE` / `COMMIT` / `ROLLBACK`).
+  - `POST /api/bookings/:id/cancel` verifies booking ownership (`403`), prevents cancelling started events (`400`) or already-cancelled bookings (`409`), and restores `seats_available` transactionally.
+  - Admin Console (`/admin`, protected by `authenticate` and `requireAdmin`) supports creating, editing, deleting events (rejecting past dates with `400` and duplicate `event_code` with `409`), and adding seats (`POST /api/events/:id/add-seats`).
 
 ## API Endpoints
 
@@ -51,6 +51,7 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
 ### Events
 - `GET /api/events` — List upcoming events (`event_datetime > NOW()`)
 - `GET /api/events/search` — Search/filter events (`q`, `name`, `venue`, `city`, `state`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`)
+- `GET /api/events/:id` — Fetch a single event by ID (`400` invalid ID, `404` not found)
 - `POST /api/events` — Create an event (Admin)
 - `PUT /api/events/:id` — Update an event (Admin)
 - `DELETE /api/events/:id` — Delete an event (Admin)
@@ -82,12 +83,9 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
    ```bash
    node src/db/seedEvents.js
    ```
-5. Run the backend test suite:
+5. Run tests and start the server:
    ```bash
    npm test
-   ```
-6. Start the backend server:
-   ```bash
    node src/server.js
    ```
 
@@ -102,49 +100,70 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
    ```bash
    cp .env.example .env
    ```
-3. Run the frontend test suite:
+3. Run tests, start dev server, or build for production:
    ```bash
    npm test
-   ```
-4. Start the Vite development server or build for production:
-   ```bash
    npm run dev
    npm run build
    ```
 
-## Vercel SPA Routing Configuration
+## Vercel Deployment & SPA Routing
 
-The frontend Vercel project uses `frontend/` as its Root Directory (`vite build` → `dist/`). [frontend/vercel.json](./frontend/vercel.json) configures a catch-all rewrite to `/index.html` so refreshing or directly visiting nested routes (`/login`, `/register`, `/my-bookings`, `/account`, `/contact`, `/events/:id/book`) resolves cleanly to the React Router SPA instead of returning a Vercel 404.
+- `frontend/` is deployed with `frontend/` as the Vercel Root Directory (`npm run build` → `dist/`).
+- [frontend/vercel.json](./frontend/vercel.json) rewrites `/(.*)` to `/index.html`, resolving 404 errors when refreshing or directly visiting nested routes (`/login`, `/register`, `/my-bookings`, `/account`, `/contact`, `/events/:id`, `/events/:id/book`).
+- `backend/` is deployed as a separate Vercel project at `https://ticketsetu-backend.vercel.app`.
 
 ## Screenshots
 
-### Home & Event Discovery
-![Home & Event Discovery](./screenshots/home-discovery.png)
+### Homepage (Light Mode)
+![Homepage Light Mode](./screenshots/home-light.png)
 
-### Ticket Checkout
-![Ticket Checkout](./screenshots/checkout.png)
+### Homepage (Dark Mode)
+![Homepage Dark Mode](./screenshots/home-dark.png)
+
+### Homepage (Mobile 390×844)
+![Homepage Mobile](./screenshots/home-mobile.png)
+
+### Search Modal
+![Search Modal](./screenshots/search-modal.png)
+
+### Search Results
+![Search Results](./screenshots/search-results.png)
+
+### Explore Events in Your City (Manual City Selection)
+![Explore Events in Your City](./screenshots/city-events-fallback.png)
+
+### Individual Event Details Page & Booking Panel
+![Event Details Page](./screenshots/event-details.png)
+
+### Checkout Confirmation Panel
+![Checkout Confirmation Panel](./screenshots/checkout-booking.png)
+
+### Right-Side Application Drawer
+![Right-Side App Drawer](./screenshots/app-drawer.png)
 
 ### My Bookings
 ![My Bookings](./screenshots/my-bookings.png)
+
+### Authentication (Sign In)
+![Sign In Page](./screenshots/auth-signin.png)
 
 ### Admin Console
 ![Admin Console](./screenshots/admin-console.png)
 
 ## My AI Usage
 
-- **Tools Used:** Google Antigravity for milestone-by-milestone implementation, TDD test authoring, responsive layout fixes, and debugging, alongside mentorship/planning guidance for structuring the assessment workflow.
+- **Tools Used:** Google Antigravity for end-to-end TDD authoring, UI/UX redesign, responsive layout verification, and debugging, alongside mentorship/planning guidance for structuring the assessment deliverables.
 - **How AI Was Used Across Milestones:**
-  - **Milestones 1–2:** Scaffolded the Express + `pg` project structure, `.gitignore`, environment templates, and PostgreSQL schema (`users`, `events`, `bookings`).
-  - **Milestones 3–5 (TDD RED → GREEN):** Wrote failing Jest + Supertest suites first for Auth, Events, and Bookings, then implemented parameterized SQL controllers, middleware, and explicit PostgreSQL transactions.
-  - **Milestone 6:** Built the React + Vite + Tailwind CSS SPA (**TicketSetu**) with Indian locations (`28 States + 8 UTs`), `₹` pricing, checkout-triggered auth, and admin console.
-  - **Security & Business-Rule Hardening:** Enforced `role = 'user'` on public registration, environment-based initial admin seeding (`SEED_ADMIN_PASSWORD`), and future-date validation on event creation/updates.
-  - **Final Polish, App Drawer & Vercel Routing:** Added `phone` and `confirmPassword` registration validation with `001_add_users_phone.sql` migration, enforced the `1–10` seat booking limit on both frontend and backend, fixed auth loading timeout handling, redesigned the homepage search/discovery + collapsible Advanced Filters + Explore by Category, replaced the top Logout button with a right-side application drawer, added `Account`, `Contact Us`, and `404` pages, and configured `frontend/vercel.json` for SPA nested-route refreshes.
-- **Reflection:** Driving changes with explicit RED → GREEN TDD tests across both backend (`Jest + Supertest`) and frontend (`Vitest + React Testing Library`) caught edge cases early (such as missing form label associations, duplicate button roles, and query-param seat clamping) and kept every business rule verified before deployment.
+  - **Milestones 1–5 (Backend & TDD):** Scaffolded Express + PostgreSQL (`pg`), authored failing Jest + Supertest suites (`auth`, `events`, `bookings`) before implementing parameterized SQL queries, JWT middleware, and row-locked transactions.
+  - **Milestone 6 & Security Hardening:** Built the React + Vite + Tailwind CSS SPA, enforced `role = 'user'` on public registration, environment-based admin seeding (`SEED_ADMIN_PASSWORD`), future-date event validation, Indian mobile `phone` + `confirmPassword` registration, and `1–10` ticket limits.
+  - **Product UI Redesign, App Drawer, Theme System & Vercel Routing:** Added `GET /api/events/:id`, redesigned the homepage (`SearchModal`, `"Top 10 Events Right Now"`, geolocation + manual `"Explore Events in Your City"`, `Footer`), created the dedicated `EventDetailsPage` (`/events/:id`), replaced the top Logout button with a right-side `Navbar` drawer (`Account`, `Contact Us`, `My Bookings`, `Admin Console`, `Logout`), implemented the Light/Dark/System `ThemeContext`, configured `frontend/vercel.json`, captured 12 fresh Playwright screenshots, and expanded both backend Jest and frontend Vitest test suites.
+- **Reflection:** Writing failing Vitest and Jest tests first caught subtle regressions (such as unconsumed `mockResolvedValueOnce` queues, missing accessible label associations, and stale `notFound` state on fallback loads) before code reached production.
 - **Interview Discussion Points:**
   - Why row-level locking (`SELECT ... FOR UPDATE`) inside `BEGIN`/`COMMIT`/`ROLLBACK` prevents race conditions when booking or cancelling tickets.
-  - How parameterized SQL (`$1`, `$2`, ...) prevents SQL injection in dynamic search filters.
-  - Why business rules (like `1–10` ticket limits, registration role assignment, and future event dates) must be enforced server-side in addition to frontend UX validation.
-  - Trade-offs between mocked unit/API tests (`pg` pool / `fetch` mocked) and live database integration & Playwright browser tests.
+  - Why business rules (registration role, phone validation, 1–10 seat limit, future event dates) must be enforced server-side even when validated on the client.
+  - How zero-FOUC theme initialization works alongside `prefers-color-scheme` and `localStorage`.
+  - Trade-offs between mocked unit/API tests (`pg` pool / `fetch` mocked) and live PostgreSQL + Playwright E2E checks.
 
 ## Test Report
 
@@ -156,7 +175,7 @@ cd backend && npm test
 
 Latest verified run (`jest --runInBand`, with `pg` pool mocked):
 - **Test Suites:** 3 passed, 3 total (`tests/auth.test.js`, `tests/events.test.js`, `tests/bookings.test.js`)
-- **Tests:** 55 passed, 55 total
+- **Tests:** 58 passed, 58 total
 
 ### Frontend Component Tests (`frontend/`)
 
@@ -165,11 +184,10 @@ cd frontend && npm test
 ```
 
 Latest verified run (`vitest run`, with React Testing Library + `jsdom` and `fetch` mocked):
-- **Test Files:** 5 passed, 5 total (`src/tests/Navbar.test.jsx`, `src/tests/HomePage.test.jsx`, `src/tests/AuthPage.test.jsx`, `src/tests/CheckoutPage.test.jsx`, `src/tests/Routing.test.jsx`)
-- **Tests:** 23 passed, 23 total
+- **Test Files:** 7 passed, 7 total (`Navbar.test.jsx`, `HomePage.test.jsx`, `EventDetailsPage.test.jsx`, `AuthPage.test.jsx`, `CheckoutPage.test.jsx`, `Routing.test.jsx`, `Theme.test.jsx`)
+- **Tests:** 29 passed, 29 total
 
-### Production Build & Live Responsive Verification
+### Production Build & Responsive Browser Verification
 
-- **Frontend Build (`cd frontend && npm run build`):** Passed (`35 modules transformed`).
-- **Database Schema Migration (`node src/db/runSchema.js`):** Applied cleanly to Supabase PostgreSQL (`Database schema applied successfully.`).
-- **Playwright Responsive Browser Checks (`360×800`, `390×844`, `768×1024`, `1366×800`):** Verified zero horizontal overflow (`scrollWidth <= innerWidth`), right-side drawer open/close/Escape/backdrop/logout behavior, collapsible Advanced Filters, and updated screenshots.
+- **Frontend Production Build (`cd frontend && npm run build`):** Passed (`40 modules transformed`, `491ms`).
+- **Playwright Responsive Light & Dark Checks (`360×800`, `390×844`, `768×1024`, `1366×800`):** Verified zero horizontal overflow (`scrollWidth <= innerWidth`), search modal open/Escape, and right-side drawer fit across all 4 viewports in both themes.

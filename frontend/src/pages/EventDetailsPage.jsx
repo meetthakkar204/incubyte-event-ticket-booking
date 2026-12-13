@@ -28,6 +28,7 @@ export default function EventDetailsPage({ events = [], user }) {
       if (found) {
         setEvent(found);
         setLoading(false);
+        setNotFound(false);
       }
     }
   }, [events, event, id]);
