@@ -2,6 +2,17 @@
 
 A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **PostgreSQL (Supabase)**, **React**, **Vite**, and **Tailwind CSS**, developed using Test-Driven Development (TDD).
 
+## Live Deployment
+
+- **Frontend Application:** https://ticketsetu-gilt.vercel.app
+- **Backend API:** https://ticketsetu-backend.vercel.app
+- **GitHub Repository:** https://github.com/meetthakkar204/incubyte-event-ticket-booking
+
+## Vercel Deployment Notes
+
+- `backend/` and `frontend/` are deployed as separate Vercel projects.
+- In the `frontend` Vercel project, `VITE_API_URL` is configured as a public Config variable pointing to `https://ticketsetu-backend.vercel.app`.
+
 ## Features & Business Rules
 
 - **Authentication & Role-Based Access**:
