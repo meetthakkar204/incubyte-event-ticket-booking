@@ -79,7 +79,17 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
 
 ## Screenshots
 
-*(Add application screenshots here—e.g. Events Dashboard, My Bookings, and Admin Panel.)*
+### Home & Event Discovery
+![Home & Event Discovery](./screenshots/home-discovery.png)
+
+### Ticket Checkout
+![Ticket Checkout](./screenshots/checkout.png)
+
+### My Bookings
+![My Bookings](./screenshots/my-bookings.png)
+
+### Admin Console
+![Admin Console](./screenshots/admin-console.png)
 
 ## My AI Usage
 
