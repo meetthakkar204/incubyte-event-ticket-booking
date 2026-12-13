@@ -3,6 +3,7 @@ const { authenticate, requireAdmin } = require('../middleware/auth');
 const {
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   createEvent,
   updateEvent,
   deleteEvent,
@@ -13,6 +14,7 @@ const router = express.Router();
 
 router.get('/', getUpcomingEvents);
 router.get('/search', searchEvents);
+router.get('/:id', getEventById);
 
 router.post('/', authenticate, requireAdmin, createEvent);
 router.put('/:id', authenticate, requireAdmin, updateEvent);

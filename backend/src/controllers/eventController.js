@@ -260,9 +260,29 @@ async function addSeats(req, res) {
   }
 }
 
+async function getEventById(req, res) {
+  const numericId = Number(req.params.id);
+  if (!Number.isInteger(numericId) || numericId < 1) {
+    return res.status(400).json({ error: 'Valid event ID is required' });
+  }
+
+  try {
+    const result = await pool.query('SELECT * FROM events WHERE id = $1', [
+      numericId,
+    ]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    return res.status(200).json({ event: result.rows[0] });
+  } catch (err) {
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+}
+
 module.exports = {
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   createEvent,
   updateEvent,
   deleteEvent,
