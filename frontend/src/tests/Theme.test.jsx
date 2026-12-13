@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 
@@ -59,7 +59,9 @@ describe('ThemeProvider', () => {
 
     // Simulate OS switching back to light
     prefersDark = false;
-    changeListeners.forEach((cb) => cb({ matches: false }));
+    act(() => {
+      changeListeners.forEach((cb) => cb({ matches: false }));
+    });
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
