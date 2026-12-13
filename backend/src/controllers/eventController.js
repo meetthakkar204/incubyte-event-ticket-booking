@@ -12,8 +12,19 @@ async function getUpcomingEvents(req, res) {
 }
 
 async function searchEvents(req, res) {
-  const { name, venue, category, startDate, from, endDate, to, minPrice, maxPrice } =
-    req.query;
+  const {
+    name,
+    venue,
+    city,
+    state,
+    category,
+    startDate,
+    from,
+    endDate,
+    to,
+    minPrice,
+    maxPrice,
+  } = req.query;
 
   const conditions = [];
   const values = [];
@@ -24,6 +35,14 @@ async function searchEvents(req, res) {
   }
   if (venue) {
     values.push(`%${venue}%`);
+    conditions.push(`venue ILIKE $${values.length}`);
+  }
+  if (city) {
+    values.push(`%${city}%`);
+    conditions.push(`venue ILIKE $${values.length}`);
+  }
+  if (state) {
+    values.push(`%${state}%`);
     conditions.push(`venue ILIKE $${values.length}`);
   }
   if (category) {
