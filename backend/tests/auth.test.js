@@ -19,7 +19,7 @@ describe('Authentication API & Middleware', () => {
   });
 
   describe('POST /api/auth/register', () => {
-    it('returns 201 with user details (excluding password_hash) for valid input', async () => {
+    it('returns 201 with user details including phone (excluding password_hash) for valid input', async () => {
       pool.query
         .mockResolvedValueOnce({ rows: [] }) // no existing user
         .mockResolvedValueOnce({
@@ -28,6 +28,7 @@ describe('Authentication API & Middleware', () => {
               id: 1,
               name: 'Alice',
               email: 'alice@example.com',
+              phone: '9876543210',
               role: 'user',
               created_at: new Date().toISOString(),
             },
@@ -39,13 +40,16 @@ describe('Authentication API & Middleware', () => {
         .send({
           name: 'Alice',
           email: 'alice@example.com',
+          phone: '9876543210',
           password: 'password123',
         });
 
       expect(res.status).toBe(201);
       expect(res.body.user).toBeDefined();
       expect(res.body.user.email).toBe('alice@example.com');
+      expect(res.body.user.phone).toBe('9876543210');
       expect(res.body.user.password_hash).toBeUndefined();
+      expect(pool.query.mock.calls[1][1]).toContain('9876543210');
     });
 
     it('rejects duplicate email with 409', async () => {
@@ -58,6 +62,7 @@ describe('Authentication API & Middleware', () => {
         .send({
           name: 'Alice',
           email: 'alice@example.com',
+          phone: '9876543210',
           password: 'password123',
         });
 
@@ -75,6 +80,23 @@ describe('Authentication API & Middleware', () => {
       expect(res.status).toBe(400);
     });
 
+    it.each(['', '12345', '5123456789', '98765abcde'])(
+      'rejects invalid Indian phone number (%p) with 400',
+      async (invalidPhone) => {
+        const res = await request(app)
+          .post('/api/auth/register')
+          .send({
+            name: 'Alice',
+            email: 'alice@example.com',
+            phone: invalidPhone,
+            password: 'password123',
+          });
+
+        expect(res.status).toBe(400);
+        expect(pool.query).not.toHaveBeenCalled();
+      }
+    );
+
     it('ignores role: "admin" in request body and always assigns role "user"', async () => {
       pool.query
         .mockResolvedValueOnce({ rows: [] }) // no existing user
@@ -84,6 +106,7 @@ describe('Authentication API & Middleware', () => {
               id: 2,
               name: 'Mallory',
               email: 'mallory@example.com',
+              phone: '9876543211',
               role: 'user',
               created_at: new Date().toISOString(),
             },
@@ -95,6 +118,7 @@ describe('Authentication API & Middleware', () => {
         .send({
           name: 'Mallory',
           email: 'mallory@example.com',
+          phone: '9876543211',
           password: 'password123',
           role: 'admin',
         });
@@ -102,7 +126,8 @@ describe('Authentication API & Middleware', () => {
       expect(res.status).toBe(201);
       expect(res.body.user.role).toBe('user');
       expect(pool.query).toHaveBeenCalledTimes(2);
-      expect(pool.query.mock.calls[1][1][3]).toBe('user');
+      expect(pool.query.mock.calls[1][1]).toContain('user');
+      expect(pool.query.mock.calls[1][1]).not.toContain('admin');
     });
   });
 

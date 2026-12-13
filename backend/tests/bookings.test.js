@@ -43,7 +43,7 @@ describe('Bookings API', () => {
       expect(res.status).toBe(401);
     });
 
-    it.each([0, -2, 1.5, 'abc'])(
+    it.each([0, -2, 1.5, 'abc', 11])(
       'rejects invalid ticket count (%p) with 400 without changing seats_available',
       async (invalidTickets) => {
         const res = await request(app)
@@ -144,6 +144,51 @@ describe('Bookings API', () => {
       expect(res.body.booking.tickets_count).toBe(3);
       expect(Number(res.body.booking.total_price)).toBe(150);
     });
+
+    it.each([1, 10])(
+      'allows boundary ticket quantity (%p) and calculates total_price accurately',
+      async (qty) => {
+        const unitPrice = 250;
+        mockClient.query
+          .mockResolvedValueOnce({}) // BEGIN
+          .mockResolvedValueOnce({
+            rows: [
+              {
+                id: 1,
+                ticket_price: String(unitPrice),
+                seats_available: 20,
+                event_datetime: new Date(Date.now() + 86400000).toISOString(),
+              },
+            ],
+          })
+          .mockResolvedValueOnce({
+            rows: [{ id: 1, seats_available: 20 - qty }],
+          })
+          .mockResolvedValueOnce({
+            rows: [
+              {
+                id: 102,
+                user_id: 10,
+                event_id: 1,
+                tickets_count: qty,
+                total_price: String(unitPrice * qty),
+                status: 'confirmed',
+                booked_at: new Date().toISOString(),
+              },
+            ],
+          })
+          .mockResolvedValueOnce({}); // COMMIT
+
+        const res = await request(app)
+          .post('/api/events/1/book')
+          .set('Authorization', `Bearer ${userToken}`)
+          .send({ tickets: qty });
+
+        expect(res.status).toBe(201);
+        expect(res.body.booking.tickets_count).toBe(qty);
+        expect(Number(res.body.booking.total_price)).toBe(unitPrice * qty);
+      }
+    );
   });
 
   describe('GET /api/bookings/me', () => {
