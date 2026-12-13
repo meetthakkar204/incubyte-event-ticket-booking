@@ -128,7 +128,7 @@ describe('HomePage Discovery & Search', () => {
       })
     );
 
-    await user.click(screen.getByRole('button', { name: /reset/i }));
+    await user.click(screen.getByRole('button', { name: /^reset$/i }));
     expect(onResetSearch).toHaveBeenCalled();
   });
 

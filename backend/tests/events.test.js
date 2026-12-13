@@ -175,6 +175,17 @@ describe('Events API', () => {
       expect(res.body.events).toHaveLength(1);
       expect(pool.query).toHaveBeenCalledTimes(1);
     });
+
+    it('supports general keyword search (q) across name, venue, and category', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [] });
+
+      const res = await request(app).get('/api/events/search').query({ q: 'Mumbai' });
+
+      expect(res.status).toBe(200);
+      expect(pool.query).toHaveBeenCalledTimes(1);
+      expect(pool.query.mock.calls[0][0]).toContain('name ILIKE $1 OR venue ILIKE $1 OR category ILIKE $1');
+      expect(pool.query.mock.calls[0][1]).toEqual(['%Mumbai%']);
+    });
   });
 
   describe('PUT /api/events/:id', () => {

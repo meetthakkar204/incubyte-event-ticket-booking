@@ -18,16 +18,24 @@ export default function App() {
     const saved = localStorage.getItem('user');
     return saved && getToken() ? JSON.parse(saved) : null;
   });
+  const [allEvents, setAllEvents] = useState([]);
   const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState('');
 
   async function loadEvents() {
+    setEventsLoading(true);
+    setError('');
     try {
       const data = await apiRequest('/api/events');
-      setEvents(data.events || []);
+      const list = data.events || [];
+      setAllEvents(list);
+      setEvents(list);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setEventsLoading(false);
     }
   }
 
@@ -46,6 +54,7 @@ export default function App() {
 
   async function handleSearch(filters) {
     setError('');
+    setEventsLoading(true);
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (value !== '' && value !== null && value !== undefined) {
@@ -58,9 +67,21 @@ export default function App() {
         ? `/api/events/search?${queryString}`
         : '/api/events';
       const data = await apiRequest(path);
-      setEvents(data.events || []);
+      let results = data.events || [];
+      if (filters.q && filters.q.trim()) {
+        const needle = filters.q.trim().toLowerCase();
+        results = results.filter(
+          (ev) =>
+            ev.name?.toLowerCase().includes(needle) ||
+            ev.venue?.toLowerCase().includes(needle) ||
+            ev.category?.toLowerCase().includes(needle)
+        );
+      }
+      setEvents(results);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setEventsLoading(false);
     }
   }
 
@@ -110,6 +131,9 @@ export default function App() {
               element={
                 <HomePage
                   events={events}
+                  allEvents={allEvents}
+                  loading={eventsLoading}
+                  error={error}
                   onSearch={handleSearch}
                   onResetSearch={loadEvents}
                 />

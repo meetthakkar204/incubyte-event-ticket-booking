@@ -24,6 +24,7 @@ async function getUpcomingEvents(req, res) {
 
 async function searchEvents(req, res) {
   const {
+    q,
     name,
     venue,
     city,
@@ -40,6 +41,12 @@ async function searchEvents(req, res) {
   const conditions = [];
   const values = [];
 
+  if (q) {
+    values.push(`%${q}%`);
+    conditions.push(
+      `(name ILIKE $${values.length} OR venue ILIKE $${values.length} OR category ILIKE $${values.length})`
+    );
+  }
   if (name) {
     values.push(`%${name}%`);
     conditions.push(`name ILIKE $${values.length}`);
