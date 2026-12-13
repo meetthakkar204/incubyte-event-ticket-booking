@@ -146,4 +146,26 @@ describe('AuthPage', () => {
       expect(screen.getByRole('button', { name: /sign in/i })).not.toBeDisabled();
     });
   });
+
+  it('redirects buyer to home after successful login and stops loading', async () => {
+    const user = userEvent.setup();
+    const onAuthSuccess = vi.fn();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        token: 'jwt-token-123',
+        user: { id: 1, name: 'Aarav', email: 'aarav@example.com', role: 'user' },
+      }),
+    });
+
+    renderAuth(['/login'], onAuthSuccess);
+
+    await user.type(screen.getByLabelText(/email/i), 'aarav@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'Secret@123');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByText('Home Page')).toBeInTheDocument();
+    expect(onAuthSuccess).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('token')).toBe('jwt-token-123');
+  });
 });

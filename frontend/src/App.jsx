@@ -94,7 +94,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-[#F8FAFC] text-[#1C2B3A]">
+      <div className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-[#1C2B3A]">
         <Navbar user={user} onLogout={handleLogout} />
 
         <main className="mx-auto max-w-6xl px-4 py-6">
