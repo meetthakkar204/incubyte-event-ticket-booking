@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 
 const VARIANT_CLASSES = {
-  primary: 'bg-[#1C2B3A] hover:bg-[#273B4F] text-white',
-  success: 'bg-[#4CAF50] hover:bg-[#43A047] text-white',
-  danger: 'bg-red-600 hover:bg-red-700 text-white',
+  primary: 'bg-[#FF6B00] hover:bg-[#FF8A35] text-white',
+  success: 'bg-[#22C55E] hover:bg-emerald-600 text-white',
+  danger: 'bg-[#EF4444] hover:bg-red-600 text-white',
 };
 
 export default function ConfirmationModal({

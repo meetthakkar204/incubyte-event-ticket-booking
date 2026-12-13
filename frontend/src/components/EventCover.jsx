@@ -2,8 +2,8 @@ import { useState } from 'react';
 
 const CATEGORY_ACCENTS = {
   Music: {
-    bg: 'from-[#10253B] to-[#0B3B49]',
-    badge: 'bg-cyan-400/20 text-cyan-200 border-cyan-400/30',
+    bg: 'from-[#18181F] via-[#202027] to-[#2A1812]',
+    badge: 'bg-[#FF6B00]/15 text-[#FF8A35] border-[#FF6B00]/30',
     icon: (
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 18V5l12-2v13" />
@@ -13,8 +13,8 @@ const CATEGORY_ACCENTS = {
     ),
   },
   Technology: {
-    bg: 'from-[#0F1E36] to-[#172D4F]',
-    badge: 'bg-sky-400/20 text-sky-200 border-sky-400/30',
+    bg: 'from-[#18181F] via-[#1C1E29] to-[#22202B]',
+    badge: 'bg-[#FF6B00]/15 text-[#FF8A35] border-[#FF6B00]/30',
     icon: (
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -24,8 +24,8 @@ const CATEGORY_ACCENTS = {
     ),
   },
   Comedy: {
-    bg: 'from-[#1D243B] to-[#2B2440]',
-    badge: 'bg-amber-400/20 text-amber-200 border-amber-400/30',
+    bg: 'from-[#18181F] via-[#241E22] to-[#2B1B14]',
+    badge: 'bg-[#FF6B00]/15 text-[#FF8A35] border-[#FF6B00]/30',
     icon: (
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -35,8 +35,8 @@ const CATEGORY_ACCENTS = {
     ),
   },
   Business: {
-    bg: 'from-[#14213D] to-[#1B334B]',
-    badge: 'bg-emerald-400/20 text-emerald-200 border-emerald-400/30',
+    bg: 'from-[#18181F] via-[#202027] to-[#1A2520]',
+    badge: 'bg-[#FF6B00]/15 text-[#FF8A35] border-[#FF6B00]/30',
     icon: (
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -47,8 +47,8 @@ const CATEGORY_ACCENTS = {
 };
 
 const DEFAULT_ACCENT = {
-  bg: 'from-[#14213D] to-[#0F2D3A]',
-  badge: 'bg-cyan-400/20 text-cyan-200 border-cyan-400/30',
+  bg: 'from-[#18181F] via-[#202027] to-[#281B14]',
+  badge: 'bg-[#FF6B00]/15 text-[#FF8A35] border-[#FF6B00]/30',
   icon: (
     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
@@ -66,13 +66,13 @@ export default function EventCover({ event, variant = 'card' }) {
   if (event?.cover_image && !imgFailed) {
     return (
       <div
-        className={`relative w-full overflow-hidden bg-slate-900 ${heightClass}`}
+        className={`relative w-full overflow-hidden bg-[#18181F] ${heightClass}`}
       >
         <img
           src={event.cover_image}
           alt={event.name}
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
       </div>
     );
@@ -84,7 +84,7 @@ export default function EventCover({ event, variant = 'card' }) {
       className={`relative flex w-full flex-col justify-between overflow-hidden bg-gradient-to-br ${accent.bg} p-4 text-white ${heightClass}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[11px] tracking-wide text-slate-200">
+        <span className="rounded-md border border-[#303038] bg-[#101014]/70 px-2 py-0.5 font-mono text-[11px] tracking-wide text-[#A1A1AA]">
           {event?.event_code}
         </span>
         {event?.category && (
@@ -96,11 +96,11 @@ export default function EventCover({ event, variant = 'card' }) {
         )}
       </div>
 
-      <div className="my-auto flex items-center justify-center py-2 text-cyan-300/80">
+      <div className="my-auto flex items-center justify-center py-2 text-[#FF8A35]/85 transition duration-300 group-hover:scale-110">
         {accent.icon}
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+      <div className="flex items-center justify-between gap-2 text-xs text-[#A1A1AA]">
         <span className="truncate font-medium">
           {event?.event_datetime
             ? new Date(event.event_datetime).toLocaleDateString('en-IN', {
@@ -110,8 +110,8 @@ export default function EventCover({ event, variant = 'card' }) {
               })
             : ''}
         </span>
-        <span className="shrink-0 font-semibold text-cyan-300">
-          TicketSetu Live
+        <span className="shrink-0 font-semibold text-[#FF6B00]">
+          TicketSetu
         </span>
       </div>
     </div>

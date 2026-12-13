@@ -24,14 +24,14 @@ function EventCard({ event }) {
   const isSoldOut = event.seats_available <= 0;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#00BCD4]/60 hover:shadow-md dark:border-slate-800 dark:bg-[#131A26]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#FF6B00]/60 hover:shadow-lg dark:border-[#303038] dark:bg-[#202027]">
       <Link to={`/events/${event.id}`} state={{ event }} className="block">
         <EventCover event={event} variant="card" />
       </Link>
 
       <div className="flex flex-1 flex-col justify-between p-4">
         <div>
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#A1A1AA]">
             <span>
               {new Date(event.event_datetime).toLocaleString('en-IN', {
                 dateStyle: 'medium',
@@ -39,44 +39,40 @@ function EventCard({ event }) {
               })}
             </span>
             {isSoldOut ? (
-              <span className="font-semibold text-red-600 dark:text-red-400">
-                Sold Out
-              </span>
+              <span className="font-semibold text-[#EF4444]">Sold Out</span>
             ) : isPast ? (
-              <span className="font-semibold text-amber-600 dark:text-amber-400">
-                Started
-              </span>
+              <span className="font-semibold text-[#FF8A35]">Started</span>
             ) : (
-              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="font-medium text-[#22C55E]">
                 {event.seats_available} seats left
               </span>
             )}
           </div>
 
-          <h3 className="mt-2 line-clamp-2 text-base font-bold text-[#0F172A] transition group-hover:text-[#0891B2] dark:text-slate-100 dark:group-hover:text-cyan-300">
+          <h3 className="mt-2 line-clamp-2 text-base font-bold text-[#0F172A] transition group-hover:text-[#FF6B00] dark:text-white dark:group-hover:text-[#FF8A35]">
             <Link to={`/events/${event.id}`} state={{ event }}>
               {event.name}
             </Link>
           </h3>
 
-          <p className="mt-1 line-clamp-1 text-xs text-slate-600 dark:text-slate-400">
+          <p className="mt-1 line-clamp-1 text-xs text-slate-600 dark:text-[#A1A1AA]">
             {event.venue}
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-[#303038]">
           <div>
-            <span className="block text-[11px] uppercase tracking-wide text-slate-400">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-[#A1A1AA]">
               Starting from
             </span>
-            <span className="text-base font-bold text-[#0F172A] dark:text-slate-100">
+            <span className="text-base font-extrabold text-[#0F172A] dark:text-white">
               ₹{Number(event.ticket_price).toLocaleString('en-IN')}
             </span>
           </div>
           <Link
             to={`/events/${event.id}`}
             state={{ event }}
-            className="rounded-lg bg-[#1C2B3A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#273B4F] dark:bg-[#00BCD4] dark:text-[#0B0F17] dark:hover:bg-cyan-300"
+            className="rounded-xl bg-[#FF6B00] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#FF8A35]"
           >
             View Details
           </Link>
@@ -100,7 +96,7 @@ export default function HomePage({
   const [sortBy, setSortBy] = useState('date_asc');
 
   const [selectedCity, setSelectedCity] = useState('');
-  const [locationStatus, setLocationStatus] = useState('idle'); // idle | locating | granted | denied | unavailable
+  const [locationStatus, setLocationStatus] = useState('idle');
   const [locationNotice, setLocationNotice] = useState('');
 
   const categories = useMemo(() => {
@@ -153,6 +149,14 @@ export default function HomePage({
     } else {
       onSearch(nextFilters);
     }
+  }
+
+  function handleQuickCategory(cat) {
+    const next = {
+      ...filters,
+      category: filters.category === cat ? '' : cat,
+    };
+    handleApplySearch(next, sortBy);
   }
 
   function handleResetAll() {
@@ -228,27 +232,30 @@ export default function HomePage({
   return (
     <div className="space-y-10">
       {/* 2. Main Event Search Bar */}
-      <section className="rounded-2xl bg-[#14213D] px-5 py-7 text-white shadow-sm dark:border dark:border-slate-800 dark:bg-[#131A26] sm:px-8 sm:py-10">
+      <section className="rounded-2xl border border-slate-200 bg-white px-5 py-8 shadow-sm dark:border-[#303038] dark:bg-[#18181F] sm:px-8 sm:py-11">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
+          <span className="inline-block rounded-full border border-[#FF6B00]/30 bg-[#FF6B00]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#FF6B00]">
+            Live Across India
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-white sm:text-4xl">
             Find Your Next Live Experience
           </h1>
-          <p className="mt-2 text-sm text-slate-300 sm:text-base">
-            Concerts, tech summits, comedy nights, and cultural festivals across
-            India.
+          <p className="mt-2 text-sm text-slate-600 dark:text-[#A1A1AA] sm:text-base">
+            Concerts, tech summits, comedy nights, and cultural festivals — book
+            instantly in ₹.
           </p>
 
           <button
             type="button"
             onClick={() => setSearchModalOpen(true)}
-            className="mt-6 flex w-full items-center gap-3 rounded-xl border border-slate-200/20 bg-white px-4 py-3.5 text-left text-sm text-slate-500 shadow-lg transition hover:border-[#00BCD4] dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-400"
+            className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-slate-300 bg-[#F7F8FA] px-4 py-3.5 text-left text-sm text-slate-500 shadow-sm transition hover:border-[#FF6B00] dark:border-[#303038] dark:bg-[#101014] dark:text-[#A1A1AA] dark:hover:border-[#FF6B00]"
           >
             <svg
               width="18"
               height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#00BCD4"
+              stroke="#FF6B00"
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -263,12 +270,11 @@ export default function HomePage({
                 ? filters.q
                 : 'Search events, concerts, movies, comedy shows...'}
             </span>
-            <span className="shrink-0 rounded-lg bg-[#00BCD4] px-3.5 py-1.5 text-xs font-bold text-white">
+            <span className="shrink-0 rounded-xl bg-[#FF6B00] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#FF8A35]">
               Search
             </span>
           </button>
 
-          {/* Screen-reader / testing accessible placeholder input synced to modal */}
           <input
             type="text"
             readOnly
@@ -278,12 +284,35 @@ export default function HomePage({
             className="sr-only"
           />
 
+          {categories.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              {categories.map((cat) => {
+                const active =
+                  filters.category.toLowerCase() === cat.toLowerCase();
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleQuickCategory(cat)}
+                    className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition ${
+                      active
+                        ? 'border-[#FF6B00] bg-[#FF6B00] text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#FF6B00]/60 dark:border-[#303038] dark:bg-[#202027] dark:text-[#A1A1AA] dark:hover:text-white'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {activeChips.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {activeChips.map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-cyan-200"
+                  className="rounded-full border border-[#FF6B00]/30 bg-[#FF6B00]/10 px-3 py-1 text-xs font-medium text-[#FF8A35]"
                 >
                   {chip}
                 </span>
@@ -291,7 +320,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="rounded-full bg-[#00BCD4]/20 px-3 py-1 text-xs font-semibold text-cyan-200 hover:bg-[#00BCD4]/30"
+                className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-300 dark:bg-[#202027] dark:text-white dark:hover:bg-[#303038]"
               >
                 Clear Search
               </button>
@@ -303,46 +332,46 @@ export default function HomePage({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#EF4444]"
         >
           {error}
         </div>
       )}
 
-      {/* Search Results Section (shown when filters/search are active) */}
+      {/* Search Results Section */}
       {isFiltered && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold text-[#0F172A] dark:text-slate-100">
+              <h2 className="text-xl font-bold text-[#0F172A] dark:text-white">
                 Search Results ({sortedSearchResults.length})
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                 Matching upcoming events for your selected filters
               </p>
             </div>
             <button
               type="button"
               onClick={handleResetAll}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-[#131A26] dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:bg-slate-50 dark:border-[#303038] dark:bg-[#18181F] dark:text-white dark:hover:bg-[#202027]"
             >
               Clear Filters
             </button>
           </div>
 
           {loading ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#131A26] dark:text-slate-400">
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-[#303038] dark:bg-[#18181F] dark:text-[#A1A1AA]">
               Searching events...
             </div>
           ) : sortedSearchResults.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-[#131A26]">
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-[#303038] dark:bg-[#18181F]">
+              <p className="text-sm text-slate-600 dark:text-[#A1A1AA]">
                 No upcoming events match your search criteria.
               </p>
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="mt-3 rounded-lg bg-[#00BCD4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#00acc1]"
+                className="mt-3 rounded-xl bg-[#FF6B00] px-4 py-2 text-xs font-semibold text-white hover:bg-[#FF8A35]"
               >
                 Reset Search
               </button>
@@ -361,28 +390,28 @@ export default function HomePage({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
+            <h2 className="text-xl font-bold text-[#0F172A] dark:text-white sm:text-2xl">
               Top 10 Events Right Now
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-[#A1A1AA]">
               Soonest upcoming events available to book on TicketSetu
             </p>
           </div>
           <button
             type="button"
             onClick={() => setSearchModalOpen(true)}
-            className="text-xs font-semibold text-[#0891B2] hover:underline dark:text-cyan-400"
+            className="text-xs font-semibold text-[#FF6B00] hover:text-[#FF8A35] hover:underline"
           >
             Filter all events →
           </button>
         </div>
 
         {loading && top10Events.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#131A26] dark:text-slate-400">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-[#303038] dark:bg-[#18181F] dark:text-[#A1A1AA]">
             Loading upcoming events...
           </div>
         ) : top10Events.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#131A26] dark:text-slate-400">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-[#303038] dark:bg-[#18181F] dark:text-[#A1A1AA]">
             No upcoming events available right now.
           </div>
         ) : (
@@ -401,15 +430,15 @@ export default function HomePage({
 
       {/* 3B. Explore Events in Your City */}
       <section className="space-y-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26] sm:p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#303038] dark:bg-[#18181F] sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-xl font-bold text-[#0F172A] dark:text-slate-100 sm:text-2xl">
+              <h2 className="text-xl font-bold text-[#0F172A] dark:text-white sm:text-2xl">
                 {selectedCity
                   ? `Explore Events in ${selectedCity}`
                   : 'Explore Events in Your City'}
               </h2>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+              <p className="mt-1 text-xs text-slate-600 dark:text-[#A1A1AA] sm:text-sm">
                 Allow location access to discover events happening near you, or
                 choose a city manually.
               </p>
@@ -420,7 +449,7 @@ export default function HomePage({
                 type="button"
                 onClick={handleUseMyLocation}
                 disabled={locationStatus === 'locating'}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00BCD4] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#00acc1] disabled:opacity-60 sm:text-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#FF8A35] disabled:opacity-60 sm:text-sm"
               >
                 <svg
                   width="15"
@@ -450,7 +479,7 @@ export default function HomePage({
                   setSelectedCity(e.target.value);
                   setLocationNotice('');
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100 sm:text-sm"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-[#0F172A] focus:border-[#FF6B00] focus:outline-none dark:border-[#303038] dark:bg-[#101014] dark:text-white sm:text-sm"
               >
                 <option value="">All Cities</option>
                 {ALL_CITIES.map((city) => (
@@ -463,15 +492,15 @@ export default function HomePage({
           </div>
 
           {locationNotice && (
-            <p className="mt-3 rounded-lg bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+            <p className="mt-3 rounded-xl border border-[#FF8A35]/30 bg-[#FF6B00]/10 px-3.5 py-2 text-xs font-medium text-[#FF8A35]">
               {locationNotice}
             </p>
           )}
         </div>
 
         {cityEvents.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-[#131A26]">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-[#303038] dark:bg-[#18181F]">
+            <p className="text-sm text-slate-600 dark:text-[#A1A1AA]">
               {selectedCity
                 ? `No upcoming events found in ${selectedCity} right now.`
                 : 'No upcoming events available right now.'}
@@ -480,7 +509,7 @@ export default function HomePage({
               <button
                 type="button"
                 onClick={() => setSelectedCity('')}
-                className="mt-3 rounded-lg border border-slate-300 px-4 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="mt-3 rounded-xl border border-slate-300 px-4 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 dark:border-[#303038] dark:text-white dark:hover:bg-[#202027]"
               >
                 Show All Cities
               </button>

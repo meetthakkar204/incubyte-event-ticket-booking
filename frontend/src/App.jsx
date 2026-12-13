@@ -125,7 +125,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F7F8FA] text-[#0F172A] dark:bg-[#0B0F17] dark:text-slate-100">
+        <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F7F8FA] text-[#0F172A] dark:bg-[#101014] dark:text-white">
           <Navbar user={user} onLogout={handleLogout} />
 
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">

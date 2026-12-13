@@ -64,7 +64,7 @@ export default function EventDetailsPage({ events = [], user }) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 shadow-sm dark:border-slate-800 dark:bg-[#131A26] dark:text-slate-400">
+      <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 shadow-sm dark:border-[#303038] dark:bg-[#18181F] dark:text-[#A1A1AA]">
         Loading event details...
       </div>
     );
@@ -73,19 +73,19 @@ export default function EventDetailsPage({ events = [], user }) {
   if (notFound || !event) {
     return (
       <div className="mx-auto max-w-md py-10 text-center">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-[#131A26]">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#00BCD4]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#FF6B00]">
             404
           </p>
-          <h1 className="mt-2 text-2xl font-bold text-[#0F172A] dark:text-slate-100">
+          <h1 className="mt-2 text-2xl font-bold text-[#0F172A] dark:text-white">
             Event Not Found
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-slate-600 dark:text-[#A1A1AA]">
             This event may have been removed or the link is incorrect.
           </p>
           <Link
             to="/"
-            className="mt-6 inline-block rounded-lg bg-[#1C2B3A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#273B4F] dark:bg-[#00BCD4] dark:text-[#0B0F17]"
+            className="mt-6 inline-block rounded-xl bg-[#FF6B00] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF8A35]"
           >
             Back to Events
           </Link>
@@ -142,37 +142,36 @@ export default function EventDetailsPage({ events = [], user }) {
     <div className="mx-auto max-w-5xl space-y-6">
       <Link
         to="/"
-        className="inline-flex items-center text-sm font-medium text-[#0F172A] hover:text-[#0891B2] dark:text-slate-300 dark:hover:text-cyan-300"
+        className="inline-flex items-center text-sm font-medium text-[#0F172A] hover:text-[#FF6B00] dark:text-[#A1A1AA] dark:hover:text-[#FF8A35]"
       >
         ← Back to Explore Events
       </Link>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left column: Cover, Event Info, Schedule & Policies */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#131A26]">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
             <EventCover event={event} variant="hero" />
 
             <div className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:bg-[#202027] dark:text-[#A1A1AA]">
                   {event.event_code}
                 </span>
-                <span className="rounded-full bg-cyan-50 px-3 py-0.5 text-xs font-semibold text-[#0891B2] dark:bg-cyan-950 dark:text-cyan-300">
+                <span className="rounded-full bg-[#FF6B00]/15 px-3 py-0.5 text-xs font-semibold text-[#FF6B00]">
                   {event.category}
                 </span>
               </div>
 
-              <h1 className="mt-3 text-2xl font-bold text-[#0F172A] dark:text-slate-100 sm:text-3xl">
+              <h1 className="mt-3 text-2xl font-extrabold text-[#0F172A] dark:text-white sm:text-3xl">
                 {event.name}
               </h1>
 
-              <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-[#F7F8FA] p-4 text-sm dark:bg-[#0B0F17] sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-[#F7F8FA] p-4 text-sm dark:bg-[#101014] sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-[#A1A1AA]">
                     Date & Start Time
                   </p>
-                  <p className="mt-1 font-medium text-[#0F172A] dark:text-slate-100">
+                  <p className="mt-1 font-medium text-[#0F172A] dark:text-white">
                     {new Date(event.event_datetime).toLocaleString('en-IN', {
                       dateStyle: 'full',
                       timeStyle: 'short',
@@ -181,37 +180,45 @@ export default function EventDetailsPage({ events = [], user }) {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-[#A1A1AA]">
                     Venue & City
                   </p>
-                  <p className="mt-1 font-medium text-[#0F172A] dark:text-slate-100">
+                  <p className="mt-1 font-medium text-[#0F172A] dark:text-white">
                     {event.venue}
                   </p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-xs font-semibold text-[#FF6B00] hover:underline"
+                  >
+                    View Venue on Google Maps ↗
+                  </a>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26] sm:p-6">
-            <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#303038] dark:bg-[#18181F] sm:p-6">
+            <h2 className="text-lg font-bold text-[#0F172A] dark:text-white">
               Event & Booking Information
             </h2>
             {event.description && (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-[#A1A1AA]">
                 {event.description}
               </p>
             )}
-            <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-[#A1A1AA]">
               <li>
-                • <strong className="text-[#0F172A] dark:text-slate-100">Venue:</strong>{' '}
+                • <strong className="text-[#0F172A] dark:text-white">Venue:</strong>{' '}
                 {event.venue}
               </li>
               <li>
-                • <strong className="text-[#0F172A] dark:text-slate-100">Booking Limit:</strong>{' '}
+                • <strong className="text-[#0F172A] dark:text-white">Booking Limit:</strong>{' '}
                 Up to 10 tickets per booking while seats remain available.
               </li>
               <li>
-                • <strong className="text-[#0F172A] dark:text-slate-100">Cancellation Policy:</strong>{' '}
+                • <strong className="text-[#0F172A] dark:text-white">Cancellation Policy:</strong>{' '}
                 Confirmed bookings can be cancelled from My Bookings at any time
                 before the event starts, automatically restoring seats.
               </li>
@@ -219,23 +226,22 @@ export default function EventDetailsPage({ events = [], user }) {
           </div>
         </div>
 
-        {/* Right column: Booking Panel */}
         <aside className="lg:col-span-1">
-          <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26] sm:p-6">
-            <div className="flex items-baseline justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
+          <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#303038] dark:bg-[#18181F] sm:p-6">
+            <div className="flex items-baseline justify-between border-b border-slate-100 pb-4 dark:border-[#303038]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-[#A1A1AA]">
                   Ticket Price
                 </p>
-                <p className="mt-0.5 text-2xl font-bold text-[#0F172A] dark:text-slate-100">
+                <p className="mt-0.5 text-2xl font-extrabold text-[#0F172A] dark:text-white">
                   ₹{unitPrice.toLocaleString('en-IN')}
                 </p>
               </div>
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                   isSoldOut
-                    ? 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300'
-                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    ? 'bg-[#EF4444]/15 text-[#EF4444]'
+                    : 'bg-[#22C55E]/15 text-[#22C55E]'
                 }`}
               >
                 {isSoldOut
@@ -245,10 +251,10 @@ export default function EventDetailsPage({ events = [], user }) {
             </div>
 
             <div className="mt-5">
-              <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
                 No. of Seats
               </span>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-slate-400 dark:text-[#A1A1AA]">
                 Min 1 · Max {Math.min(MAX_SEATS_PER_BOOKING, event.seats_available || MAX_SEATS_PER_BOOKING)} per booking
               </p>
 
@@ -258,11 +264,11 @@ export default function EventDetailsPage({ events = [], user }) {
                   aria-label="Decrease seats"
                   disabled={tickets <= MIN_SEATS || isPast || isSoldOut}
                   onClick={handleDecrease}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#0F172A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 text-lg font-bold text-[#0F172A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#303038] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303038]"
                 >
                   -
                 </button>
-                <span className="w-10 text-center text-lg font-bold text-[#0F172A] dark:text-slate-100">
+                <span className="w-10 text-center text-lg font-bold text-[#0F172A] dark:text-white">
                   {tickets}
                 </span>
                 <button
@@ -270,24 +276,24 @@ export default function EventDetailsPage({ events = [], user }) {
                   aria-label="Increase seats"
                   disabled={tickets >= maxAllowed || isPast || isSoldOut}
                   onClick={handleIncrease}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#0F172A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 text-lg font-bold text-[#0F172A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#303038] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303038]"
                 >
                   +
                 </button>
               </div>
 
               {limitNotice && !isSoldOut && !isPast && (
-                <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+                <p className="mt-2 text-xs font-medium text-[#FF8A35]">
                   {limitNotice}
                 </p>
               )}
             </div>
 
-            <div className="mt-5 flex items-center justify-between rounded-xl bg-[#F7F8FA] px-4 py-3 dark:bg-[#0B0F17]">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-5 flex items-center justify-between rounded-xl bg-[#F7F8FA] px-4 py-3 dark:bg-[#101014]">
+              <span className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                 ₹{unitPrice.toLocaleString('en-IN')} × {tickets}
               </span>
-              <span className="text-xl font-bold text-[#0F172A] dark:text-slate-100">
+              <span className="text-xl font-extrabold text-[#0F172A] dark:text-white">
                 ₹{totalPrice.toLocaleString('en-IN')}
               </span>
             </div>
@@ -296,7 +302,7 @@ export default function EventDetailsPage({ events = [], user }) {
               type="button"
               disabled={isPast || isSoldOut}
               onClick={handleBookTickets}
-              className="mt-5 w-full rounded-xl bg-[#00BCD4] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
+              className="mt-5 w-full rounded-xl bg-[#FF6B00] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#FF8A35] disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-[#303038] dark:disabled:text-[#A1A1AA]"
             >
               {isPast
                 ? 'Event Already Started'

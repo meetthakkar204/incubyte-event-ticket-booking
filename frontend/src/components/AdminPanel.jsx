@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../api/client';
 import { INDIA_LOCATIONS, INDIAN_STATES } from '../data/indiaLocations';
 
@@ -59,6 +59,7 @@ function resolveCategory(data) {
 
 export default function AdminPanel({ onChanged }) {
   const [adminEvents, setAdminEvents] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [createForm, setCreateForm] = useState(EMPTY_FORM);
   const [editForm, setEditForm] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
@@ -298,20 +299,127 @@ export default function AdminPanel({ onChanged }) {
       ? `${editForm.venueName.trim()}, ${editForm.city}, ${editForm.state}`
       : '';
 
+  const metrics = useMemo(() => {
+    let totalSeats = 0;
+    let availableSeats = 0;
+    let soldRevenue = 0;
+    const categoryCounts = new Map();
+
+    for (const ev of adminEvents) {
+      const cap = Number(ev.total_seats) || 0;
+      const avail = Number(ev.seats_available) || 0;
+      const sold = Math.max(0, cap - avail);
+      const price = Number(ev.ticket_price) || 0;
+
+      totalSeats += cap;
+      availableSeats += avail;
+      soldRevenue += sold * price;
+      if (ev.category) {
+        categoryCounts.set(ev.category, (categoryCounts.get(ev.category) || 0) + 1);
+      }
+    }
+
+    const ticketsSold = Math.max(0, totalSeats - availableSeats);
+    const categories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+    return {
+      totalEvents: adminEvents.length,
+      ticketsSold,
+      availableSeats,
+      soldRevenue,
+      categories,
+    };
+  }, [adminEvents]);
+
+  const filteredAdminEvents = useMemo(() => {
+    if (!searchQuery.trim()) return adminEvents;
+    const q = searchQuery.trim().toLowerCase();
+    return adminEvents.filter(
+      (ev) =>
+        ev.name?.toLowerCase().includes(q) ||
+        ev.event_code?.toLowerCase().includes(q) ||
+        ev.venue?.toLowerCase().includes(q) ||
+        ev.category?.toLowerCase().includes(q)
+    );
+  }, [adminEvents, searchQuery]);
+
   return (
-    <div className="space-y-6 text-[#0F172A] dark:text-slate-100">
+    <div className="space-y-6 text-[#0F172A] dark:text-white">
+      {/* Admin Overview KPIs (computed from live GET /api/events) */}
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
+            Upcoming Events
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-[#0F172A] dark:text-white">
+            {metrics.totalEvents}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
+            Tickets Sold
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-[#FF6B00]">
+            {metrics.ticketsSold.toLocaleString('en-IN')}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
+            Seats Available
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-[#22C55E]">
+            {metrics.availableSeats.toLocaleString('en-IN')}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-[#A1A1AA]">
+            Sold Revenue (Est.)
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-[#0F172A] dark:text-white">
+            ₹{metrics.soldRevenue.toLocaleString('en-IN')}
+          </p>
+        </div>
+      </div>
+
+      {metrics.categories.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#303038] dark:bg-[#18181F]">
+          <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
+            Events by Category
+          </h3>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {metrics.categories.map(([cat, count]) => {
+              const pct = Math.round((count / Math.max(1, metrics.totalEvents)) * 100);
+              return (
+                <div key={cat} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-slate-700 dark:text-slate-200">{cat}</span>
+                    <span className="text-slate-500 dark:text-[#A1A1AA]">{count} ({pct}%)</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#101014]">
+                    <div
+                      className="h-full rounded-full bg-[#FF6B00]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <form
         onSubmit={handleCreateSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26]"
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#303038] dark:bg-[#18181F]"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-[#303038]">
           <div>
-            <h2 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">Create New Event</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-semibold text-[#0F172A] dark:text-white">Create New Event</h2>
+            <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
               Select a category, state, and city so buyers can filter events easily.
             </p>
           </div>
-          <span className="rounded-full bg-[#00BCD4]/10 px-2.5 py-1 text-xs font-medium text-[#0891B2] dark:text-cyan-300">
+          <span className="rounded-full bg-[#FF6B00]/15 px-2.5 py-1 text-xs font-semibold text-[#FF6B00]">
             INR (₹)
           </span>
         </div>
@@ -518,7 +626,7 @@ export default function AdminPanel({ onChanged }) {
         <div className="mt-4 flex justify-end">
           <button
             type="submit"
-            className="rounded-lg bg-[#1C2B3A] px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+            className="rounded-xl bg-[#FF6B00] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#FF8A35]"
           >
             Create Event
           </button>
@@ -526,32 +634,39 @@ export default function AdminPanel({ onChanged }) {
       </form>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">
-            Manage Events ({adminEvents.length})
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">
+            Manage Events ({filteredAdminEvents.length})
           </h3>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter events by name, code, or venue..."
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-[#0F172A] focus:border-[#FF6B00] focus:outline-none dark:border-[#303038] dark:bg-[#18181F] dark:text-white sm:w-72"
+          />
         </div>
 
-        {adminEvents.map((ev) => (
+        {filteredAdminEvents.map((ev) => (
           <div
             key={ev.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#131A26]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#303038] dark:bg-[#18181F]"
           >
             <div className="space-y-0.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold text-[#0F172A] dark:text-slate-100">{ev.name}</p>
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <p className="font-semibold text-[#0F172A] dark:text-white">{ev.name}</p>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-[#202027] dark:text-[#A1A1AA]">
                   {ev.event_code}
                 </span>
                 {ev.category && (
-                  <span className="rounded bg-[#00BCD4]/15 px-2 py-0.5 text-xs font-medium text-[#0891B2] dark:text-cyan-300">
+                  <span className="rounded bg-[#FF6B00]/15 px-2 py-0.5 text-xs font-medium text-[#FF6B00]">
                     {ev.category}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
                 {ev.venue} · {ev.seats_available} / {ev.total_seats} seats available ·{' '}
-                <span className="font-semibold text-[#0F172A] dark:text-slate-100">
+                <span className="font-semibold text-[#0F172A] dark:text-white">
                   ₹{Number(ev.ticket_price).toLocaleString('en-IN')}
                 </span>
               </p>
@@ -561,14 +676,14 @@ export default function AdminPanel({ onChanged }) {
               <button
                 type="button"
                 onClick={() => openEditModal(ev)}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-[#0F172A] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:bg-slate-800"
+                className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-[#0F172A] transition hover:bg-slate-50 dark:border-[#303038] dark:bg-[#202027] dark:text-white dark:hover:bg-[#303038]"
               >
                 Edit
               </button>
               <button
                 type="button"
                 onClick={() => requestDelete(ev)}
-                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
+                className="rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-3.5 py-1.5 text-xs font-medium text-[#EF4444] transition hover:bg-[#EF4444]/20"
               >
                 Delete
               </button>

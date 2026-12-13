@@ -310,7 +310,7 @@ export default function CheckoutPage({ events, user, onBooked }) {
           type="button"
           disabled={loading || isPast || isSoldOut || confirmed}
           onClick={handleRequestBooking}
-          className="mt-6 w-full rounded-lg bg-[#00BCD4] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
+          className="mt-6 w-full rounded-xl bg-[#FF6B00] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#FF8A35] disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-[#303038] dark:disabled:text-[#A1A1AA]"
         >
           {isPast
             ? 'Event Already Started'

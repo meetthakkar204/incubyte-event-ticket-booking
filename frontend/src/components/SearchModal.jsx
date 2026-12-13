@@ -93,26 +93,29 @@ export default function SearchModal({
     onClose();
   }
 
+  const fieldClass =
+    'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#FF6B00] focus:outline-none dark:border-[#303038] dark:bg-[#101014] dark:text-white';
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 pt-12 sm:items-center sm:p-4">
       <div
         data-testid="search-modal-backdrop"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search events"
-        className="relative z-10 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#131A26] sm:p-6"
+        className="relative z-10 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-[#303038] dark:bg-[#18181F] sm:p-6"
       >
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 dark:border-[#303038]">
           <div>
-            <h2 className="text-lg font-bold text-[#0F172A] dark:text-slate-100">
+            <h2 className="text-lg font-bold text-[#0F172A] dark:text-white">
               Search Events
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-[#A1A1AA]">
               Filter by keyword, category, city, dates, or budget in ₹
             </p>
           </div>
@@ -120,7 +123,7 @@ export default function SearchModal({
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-[#303038] dark:text-[#A1A1AA] dark:hover:bg-[#202027] dark:hover:text-white"
           >
             ✕
           </button>
@@ -129,7 +132,7 @@ export default function SearchModal({
         {validationError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+            className="mt-4 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-3.5 py-2 text-sm text-[#EF4444]"
           >
             {validationError}
           </div>
@@ -140,7 +143,7 @@ export default function SearchModal({
             <div className="sm:col-span-2">
               <label
                 htmlFor="modal-q"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 Keyword (Event Name or Venue)
               </label>
@@ -152,14 +155,14 @@ export default function SearchModal({
                 value={form.q}
                 onChange={handleChange}
                 placeholder="e.g. Indie Music, Stand-up, Tech Summit..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="modal-category"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 Event Type / Category
               </label>
@@ -168,7 +171,7 @@ export default function SearchModal({
                 name="category"
                 value={form.category}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               >
                 <option value="">All Categories</option>
                 {categories.map((cat) => (
@@ -182,7 +185,7 @@ export default function SearchModal({
             <div>
               <label
                 htmlFor="modal-city"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 City
               </label>
@@ -191,7 +194,7 @@ export default function SearchModal({
                 name="city"
                 value={form.city}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               >
                 <option value="">All Cities</option>
                 {cityOptions.map((c) => (
@@ -205,7 +208,7 @@ export default function SearchModal({
             <div>
               <label
                 htmlFor="modal-state"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 State / Union Territory
               </label>
@@ -214,7 +217,7 @@ export default function SearchModal({
                 name="state"
                 value={form.state}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               >
                 <option value="">All States & UTs</option>
                 {INDIAN_STATES.map((st) => (
@@ -228,7 +231,7 @@ export default function SearchModal({
             <div>
               <label
                 htmlFor="modal-sort"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 Sort Results
               </label>
@@ -236,7 +239,7 @@ export default function SearchModal({
                 id="modal-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               >
                 <option value="date_asc">Soonest Date</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -248,7 +251,7 @@ export default function SearchModal({
             <div>
               <label
                 htmlFor="modal-start-date"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 From Date
               </label>
@@ -258,14 +261,14 @@ export default function SearchModal({
                 type="date"
                 value={form.startDate}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="modal-end-date"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 To Date
               </label>
@@ -275,14 +278,14 @@ export default function SearchModal({
                 type="date"
                 value={form.endDate}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="modal-min-price"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 Min Price (₹)
               </label>
@@ -294,14 +297,14 @@ export default function SearchModal({
                 value={form.minPrice}
                 onChange={handleChange}
                 placeholder="₹0"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               />
             </div>
 
             <div>
               <label
                 htmlFor="modal-max-price"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-[#A1A1AA]"
               >
                 Max Price (₹)
               </label>
@@ -313,22 +316,22 @@ export default function SearchModal({
                 value={form.maxPrice}
                 onChange={handleChange}
                 placeholder="₹5000"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100"
+                className={fieldClass}
               />
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:justify-between">
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 dark:border-[#303038] sm:flex-row sm:justify-between">
             <button
               type="button"
               onClick={handleClearAndReset}
-              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-[#303038] dark:text-[#A1A1AA] dark:hover:bg-[#202027] dark:hover:text-white"
             >
               Reset Filters
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#00BCD4] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#00acc1]"
+              className="rounded-xl bg-[#FF6B00] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#FF8A35]"
             >
               Search Events
             </button>
