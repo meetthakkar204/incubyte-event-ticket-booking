@@ -3,9 +3,23 @@ const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
+
+function normalizeIndianPhone(phone) {
+  if (typeof phone !== 'string') return null;
+  let cleaned = phone.replace(/[\s\-()]/g, '');
+  if (cleaned.startsWith('+91')) {
+    cleaned = cleaned.slice(3);
+  } else if (cleaned.startsWith('91') && cleaned.length === 12) {
+    cleaned = cleaned.slice(2);
+  } else if (cleaned.startsWith('0') && cleaned.length === 11) {
+    cleaned = cleaned.slice(1);
+  }
+  return INDIAN_MOBILE_REGEX.test(cleaned) ? cleaned : null;
+}
 
 async function register(req, res) {
-  const { name, email, password } = req.body || {};
+  const { name, email, phone, password } = req.body || {};
 
   if (
     typeof name !== 'string' ||
@@ -17,6 +31,13 @@ async function register(req, res) {
   ) {
     return res.status(400).json({
       error: 'Valid name, email, and password (min 6 characters) are required',
+    });
+  }
+
+  const normalizedPhone = normalizeIndianPhone(phone);
+  if (!normalizedPhone) {
+    return res.status(400).json({
+      error: 'Please enter a valid 10-digit Indian mobile number (starting with 6-9)',
     });
   }
 
@@ -34,10 +55,10 @@ async function register(req, res) {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const result = await pool.query(
-      `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, name, email, role, created_at`,
-      [name.trim(), normalizedEmail, passwordHash, userRole]
+      `INSERT INTO users (name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, email, phone, role, created_at`,
+      [name.trim(), normalizedEmail, normalizedPhone, passwordHash, userRole]
     );
 
     return res.status(201).json({ user: result.rows[0] });
@@ -65,7 +86,7 @@ async function login(req, res) {
 
   try {
     const result = await pool.query(
-      'SELECT id, name, email, password_hash, role FROM users WHERE email = $1',
+      'SELECT id, name, email, phone, password_hash, role FROM users WHERE email = $1',
       [normalizedEmail]
     );
 
@@ -91,6 +112,7 @@ async function login(req, res) {
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone || null,
         role: user.role,
       },
     });

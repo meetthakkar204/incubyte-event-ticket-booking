@@ -1,13 +1,15 @@
 const { pool } = require('../config/db');
 
+const MAX_TICKETS_PER_BOOKING = 10;
+
 async function bookTickets(req, res) {
   const { id: eventId } = req.params;
   const { tickets } = req.body || {};
 
-  if (!Number.isInteger(tickets) || tickets < 1) {
-    return res
-      .status(400)
-      .json({ error: 'tickets must be a positive whole integer' });
+  if (!Number.isInteger(tickets) || tickets < 1 || tickets > MAX_TICKETS_PER_BOOKING) {
+    return res.status(400).json({
+      error: `tickets must be a whole integer between 1 and ${MAX_TICKETS_PER_BOOKING}`,
+    });
   }
 
   const client = await pool.connect();
