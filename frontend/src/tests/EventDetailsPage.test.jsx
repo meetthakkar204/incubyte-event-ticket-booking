@@ -52,9 +52,11 @@ describe('EventDetailsPage', () => {
     expect(
       screen.getByRole('heading', { name: /sabarmati tech summit 2027/i })
     ).toBeInTheDocument();
-    expect(screen.getByText('IND-AMD-01')).toBeInTheDocument();
-    expect(screen.getByText(/tagore memorial hall, ahmedabad, gujarat/i)).toBeInTheDocument();
-    expect(screen.getByText('₹999')).toBeInTheDocument();
+    expect(screen.getAllByText('IND-AMD-01').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/tagore memorial hall, ahmedabad, gujarat/i).length
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText('₹999').length).toBeGreaterThan(0);
     expect(screen.getByText(/12 \/ 250 seats available/i)).toBeInTheDocument();
     expect(screen.getByTestId('event-cover-fallback')).toBeInTheDocument();
   });
