@@ -83,8 +83,8 @@ export default function CheckoutPage({ events, user, onBooked }) {
 
   if (!event) {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-        <p className="text-sm text-slate-600">Loading event details...</p>
+      <div className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-[#131A26]">
+        <p className="text-sm text-slate-600 dark:text-slate-400">Loading event details...</p>
         <Link
           to="/"
           className="mt-3 inline-block text-sm font-medium text-[#00BCD4] hover:underline"
@@ -195,42 +195,42 @@ export default function CheckoutPage({ events, user, onBooked }) {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <Link
-        to="/"
-        className="inline-flex items-center text-sm font-medium text-[#1C2B3A] hover:text-[#00BCD4]"
+        to={`/events/${id}`}
+        className="inline-flex items-center text-sm font-medium text-[#1C2B3A] hover:text-[#00BCD4] dark:text-slate-300 dark:hover:text-cyan-300"
       >
-        ← Back to Events
+        ← Back to Event Details
       </Link>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26] sm:p-6">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+          <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             {event.event_code}
           </span>
-          <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-semibold text-[#00BCD4]">
+          <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-xs font-semibold text-[#00BCD4] dark:bg-cyan-950 dark:text-cyan-300">
             {event.category}
           </span>
         </div>
 
-        <h1 className="mt-3 text-xl font-bold text-[#1C2B3A] sm:text-2xl">
+        <h1 className="mt-3 text-xl font-bold text-[#1C2B3A] dark:text-slate-100 sm:text-2xl">
           {event.name}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">{event.venue}</p>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{event.venue}</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           {new Date(event.event_datetime).toLocaleString('en-IN', {
             dateStyle: 'full',
             timeStyle: 'short',
           })}
         </p>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 rounded-lg bg-[#F8FAFC] p-4 text-sm sm:gap-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 rounded-lg bg-[#F8FAFC] p-4 text-sm dark:bg-[#0B0F17] sm:gap-4">
           <div>
-            <p className="text-slate-500">Price per Ticket</p>
-            <p className="text-lg font-bold text-[#1C2B3A]">
+            <p className="text-slate-500 dark:text-slate-400">Price per Ticket</p>
+            <p className="text-lg font-bold text-[#1C2B3A] dark:text-slate-100">
               ₹{unitPrice.toLocaleString('en-IN')}
             </p>
           </div>
           <div>
-            <p className="text-slate-500">Seats Remaining</p>
+            <p className="text-slate-500 dark:text-slate-400">Seats Remaining</p>
             <p className="text-lg font-bold text-[#4CAF50]">
               {event.seats_available}
             </p>
@@ -240,7 +240,7 @@ export default function CheckoutPage({ events, user, onBooked }) {
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700"
+            className="mt-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
           >
             {error}
           </div>
@@ -249,15 +249,15 @@ export default function CheckoutPage({ events, user, onBooked }) {
         {confirmed && (
           <div
             role="status"
-            className="mt-4 rounded-md bg-emerald-50 px-4 py-2 text-sm font-medium text-[#4CAF50]"
+            className="mt-4 rounded-md bg-emerald-50 px-4 py-2 text-sm font-medium text-[#4CAF50] dark:bg-emerald-950/40"
           >
             Booking confirmed! Redirecting to My Bookings...
           </div>
         )}
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               No. of Seats
             </span>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -269,13 +269,13 @@ export default function CheckoutPage({ events, user, onBooked }) {
                 aria-label="Decrease seats"
                 disabled={tickets <= MIN_SEATS || isPast || isSoldOut || loading}
                 onClick={handleDecrease}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#1C2B3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#1C2B3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 -
               </button>
               <span
                 aria-live="polite"
-                className="w-10 text-center text-lg font-bold text-[#1C2B3A]"
+                className="w-10 text-center text-lg font-bold text-[#1C2B3A] dark:text-slate-100"
               >
                 {tickets}
               </span>
@@ -284,23 +284,23 @@ export default function CheckoutPage({ events, user, onBooked }) {
                 aria-label="Increase seats"
                 disabled={tickets >= maxAllowedSeats || isPast || isSoldOut || loading}
                 onClick={handleIncrease}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#1C2B3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-lg font-bold text-[#1C2B3A] transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 +
               </button>
             </div>
             {limitNotice && !isSoldOut && !isPast && (
-              <p className="mt-2 text-xs font-medium text-amber-700">
+              <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-300">
                 {limitNotice}
               </p>
             )}
           </div>
 
-          <div className="rounded-lg bg-[#F8FAFC] px-4 py-3 text-left sm:bg-transparent sm:p-0 sm:text-right">
-            <p className="text-xs text-slate-500">
+          <div className="rounded-lg bg-[#F8FAFC] px-4 py-3 text-left dark:bg-[#0B0F17] sm:bg-transparent sm:p-0 sm:text-right dark:sm:bg-transparent">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               ₹{unitPrice.toLocaleString('en-IN')} × {tickets}
             </p>
-            <p className="text-2xl font-bold text-[#1C2B3A]">
+            <p className="text-2xl font-bold text-[#1C2B3A] dark:text-slate-100">
               ₹{totalPrice.toLocaleString('en-IN')}
             </p>
           </div>
@@ -310,7 +310,7 @@ export default function CheckoutPage({ events, user, onBooked }) {
           type="button"
           disabled={loading || isPast || isSoldOut || confirmed}
           onClick={handleRequestBooking}
-          className="mt-6 w-full rounded-lg bg-[#00BCD4] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:bg-slate-300"
+          className="mt-6 w-full rounded-lg bg-[#00BCD4] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
         >
           {isPast
             ? 'Event Already Started'

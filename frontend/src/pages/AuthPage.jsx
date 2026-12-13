@@ -114,13 +114,16 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
     }
   }
 
+  const inputClass =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#00BCD4] focus:outline-none dark:border-slate-700 dark:bg-[#0B0F17] dark:text-slate-100';
+
   return (
     <div className="mx-auto w-full max-w-md py-4 sm:py-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h1 className="text-xl font-bold text-[#1C2B3A]">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26] sm:p-6">
+        <h1 className="text-xl font-bold text-[#0F172A] dark:text-slate-100">
           {mode === 'login' ? 'Sign In to TicketSetu' : 'Create Your Account'}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           {redirectPath
             ? 'Sign in to complete your ticket booking.'
             : 'Access your bookings or manage events.'}
@@ -129,7 +132,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
         <div
           role="tablist"
           aria-label="Authentication mode"
-          className="mt-4 flex gap-2 border-b border-slate-200 pb-3"
+          className="mt-4 flex gap-2 border-b border-slate-200 pb-3 dark:border-slate-800"
         >
           <button
             type="button"
@@ -137,10 +140,10 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
             aria-selected={mode === 'login'}
             disabled={loading}
             onClick={() => switchMode('login')}
-            className={`flex-1 rounded-md py-2 text-sm font-medium transition disabled:opacity-60 ${
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition disabled:opacity-60 ${
               mode === 'login'
-                ? 'bg-[#1C2B3A] text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#1C2B3A] text-white dark:bg-[#00BCD4] dark:text-[#0B0F17]'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
             }`}
           >
             Sign In
@@ -151,10 +154,10 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
             aria-selected={mode === 'register'}
             disabled={loading}
             onClick={() => switchMode('register')}
-            className={`flex-1 rounded-md py-2 text-sm font-medium transition disabled:opacity-60 ${
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition disabled:opacity-60 ${
               mode === 'register'
-                ? 'bg-[#1C2B3A] text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#1C2B3A] text-white dark:bg-[#00BCD4] dark:text-[#0B0F17]'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
             }`}
           >
             Register
@@ -164,7 +167,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
           >
             {error}
           </div>
@@ -172,7 +175,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
         {success && (
           <div
             role="status"
-            className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-[#4CAF50]"
+            className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-[#4CAF50] dark:bg-emerald-950/40 dark:text-emerald-300"
           >
             {success}
           </div>
@@ -184,7 +187,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="mb-1 block text-sm font-medium text-slate-700"
+                  className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                 >
                   Name
                 </label>
@@ -194,7 +197,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#00BCD4] focus:outline-none"
+                  className={inputClass}
                   placeholder="Your full name"
                 />
               </div>
@@ -202,7 +205,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
               <div>
                 <label
                   htmlFor="auth-phone"
-                  className="mb-1 block text-sm font-medium text-slate-700"
+                  className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
                 >
                   Phone Number
                 </label>
@@ -213,7 +216,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#00BCD4] focus:outline-none"
+                  className={inputClass}
                   placeholder="10-digit Indian mobile (e.g. 9876543210)"
                 />
               </div>
@@ -223,7 +226,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
           <div>
             <label
               htmlFor="auth-email"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Email
             </label>
@@ -233,7 +236,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#00BCD4] focus:outline-none"
+              className={inputClass}
               placeholder="you@example.com"
             />
           </div>
@@ -241,7 +244,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
           <div>
             <label
               htmlFor="auth-password"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Password
             </label>
@@ -252,7 +255,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#00BCD4] focus:outline-none"
+              className={inputClass}
               placeholder="••••••••"
             />
           </div>
@@ -261,7 +264,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
             <div>
               <label
                 htmlFor="auth-confirm-password"
-                className="mb-1 block text-sm font-medium text-slate-700"
+                className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Confirm Password
               </label>
@@ -272,7 +275,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[#00BCD4] focus:outline-none"
+                className={inputClass}
                 placeholder="••••••••"
               />
             </div>
@@ -281,7 +284,7 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-[#00BCD4] py-2.5 text-sm font-semibold text-white transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-[#00BCD4] py-2.5 text-sm font-semibold text-white transition hover:bg-[#00acc1] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading
               ? mode === 'register'
@@ -294,7 +297,10 @@ export default function AuthPage({ initialMode = 'login', onAuthSuccess }) {
         </form>
 
         <div className="mt-4 text-center">
-          <Link to="/" className="text-xs text-slate-500 hover:underline">
+          <Link
+            to="/"
+            className="text-xs text-slate-500 hover:underline dark:text-slate-400"
+          >
             Back to Events
           </Link>
         </div>

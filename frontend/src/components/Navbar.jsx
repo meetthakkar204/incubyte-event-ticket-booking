@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 
 function MenuIcon({ type }) {
   if (type === 'home') {
@@ -52,9 +53,16 @@ function MenuIcon({ type }) {
   );
 }
 
+const THEME_MODES = [
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'system', label: 'System' },
+];
+
 export default function Navbar({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeBtnRef = useRef(null);
 
@@ -93,16 +101,22 @@ export default function Navbar({ user, onLogout }) {
     navigate('/login');
   }
 
+  function cycleTheme() {
+    const order = ['system', 'light', 'dark'];
+    const idx = order.indexOf(theme);
+    setTheme(order[(idx + 1) % order.length]);
+  }
+
   const navItemClass = (path) =>
     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
       location.pathname === path
-        ? 'bg-[#1C2B3A] text-white'
-        : 'text-[#1C2B3A] hover:bg-slate-100'
+        ? 'bg-[#1C2B3A] text-white dark:bg-[#00BCD4] dark:text-[#0B0F17]'
+        : 'text-[#1C2B3A] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
     }`;
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0F1622]/95">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-4">
           <Link to={brandTarget} className="flex shrink-0 items-center gap-2">
             <svg
@@ -127,7 +141,7 @@ export default function Navbar({ user, onLogout }) {
                 strokeLinecap="round"
               />
             </svg>
-            <span className="text-lg font-bold tracking-tight text-[#1C2B3A] whitespace-nowrap">
+            <span className="text-lg font-bold tracking-tight text-[#0F172A] whitespace-nowrap dark:text-slate-100">
               Ticket<span className="text-[#00BCD4]">Setu</span>
             </span>
           </Link>
@@ -137,10 +151,10 @@ export default function Navbar({ user, onLogout }) {
               <>
                 <Link
                   to="/login"
-                  className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:text-sm ${
+                  className={`rounded-md px-2 py-1.5 text-xs font-medium whitespace-nowrap transition sm:px-3 sm:text-sm ${
                     isAuthPage && location.pathname === '/login'
-                      ? 'bg-slate-100 text-[#1C2B3A]'
-                      : 'text-[#1C2B3A] hover:bg-slate-100'
+                      ? 'bg-slate-100 text-[#0F172A] dark:bg-slate-800 dark:text-white'
+                      : 'text-[#0F172A] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
                   Sign In
@@ -155,11 +169,11 @@ export default function Navbar({ user, onLogout }) {
             )}
 
             {user && (
-              <span className="hidden items-center gap-1.5 pr-1 text-sm text-slate-600 sm:inline-flex">
-                <span className="max-w-[140px] truncate font-medium text-[#1C2B3A]">
+              <span className="hidden items-center gap-1.5 pr-1 text-sm text-slate-600 dark:text-slate-300 sm:inline-flex">
+                <span className="max-w-[140px] truncate font-medium text-[#0F172A] dark:text-slate-100">
                   {user.name}
                 </span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold uppercase text-[#1C2B3A]">
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold uppercase text-[#1C2B3A] dark:bg-slate-800 dark:text-cyan-300">
                   {user.role}
                 </span>
               </span>
@@ -167,11 +181,37 @@ export default function Navbar({ user, onLogout }) {
 
             <button
               type="button"
+              onClick={cycleTheme}
+              aria-label={`Theme: ${theme}. Click to switch`}
+              title={`Theme: ${theme}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-[#0F172A] transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <span className="capitalize hidden sm:inline">{theme}</span>
+              {theme === 'dark' ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              ) : theme === 'light' ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="5" />
+                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={drawerOpen}
               aria-controls="app-navigation-drawer"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#1C2B3A] transition hover:bg-slate-100"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#0F172A] transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <svg
                 width="20"
@@ -195,7 +235,7 @@ export default function Navbar({ user, onLogout }) {
           <div
             data-testid="drawer-backdrop"
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] transition-opacity"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] transition-opacity"
           />
 
           <aside
@@ -203,10 +243,10 @@ export default function Navbar({ user, onLogout }) {
             role="dialog"
             aria-modal="true"
             aria-label="Application navigation"
-            className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl"
+            className="fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl dark:border-l dark:border-slate-800 dark:bg-[#131A26]"
           >
-            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4 sm:h-16">
-              <span className="text-base font-bold text-[#1C2B3A]">
+            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800 sm:h-16">
+              <span className="text-base font-bold text-[#0F172A] dark:text-slate-100">
                 Ticket<span className="text-[#00BCD4]">Setu</span> Menu
               </span>
               <button
@@ -214,7 +254,7 @@ export default function Navbar({ user, onLogout }) {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#1C2B3A] transition hover:bg-slate-100"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-[#0F172A] transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <svg
                   width="18"
@@ -232,16 +272,16 @@ export default function Navbar({ user, onLogout }) {
             </div>
 
             {user && (
-              <div className="border-b border-slate-100 bg-[#F8FAFC] px-4 py-3.5">
+              <div className="border-b border-slate-100 bg-[#F7F8FA] px-4 py-3.5 dark:border-slate-800 dark:bg-[#0B0F17]">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-sm font-bold text-[#1C2B3A]">
+                  <p className="truncate text-sm font-bold text-[#0F172A] dark:text-slate-100">
                     {user.name}
                   </p>
-                  <span className="rounded bg-cyan-50 px-2 py-0.5 text-[11px] font-bold uppercase text-[#00BCD4]">
+                  <span className="rounded bg-cyan-50 px-2 py-0.5 text-[11px] font-bold uppercase text-[#0891B2] dark:bg-cyan-950 dark:text-cyan-300">
                     {user.role}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-xs text-slate-500">
+                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                   {user.email}
                 </p>
               </div>
@@ -257,7 +297,7 @@ export default function Navbar({ user, onLogout }) {
                 className={navItemClass('/')}
               >
                 <MenuIcon type="home" />
-                <span>Home / Events</span>
+                <span>Home / Explore Events</span>
               </Link>
 
               {user ? (
@@ -320,14 +360,41 @@ export default function Navbar({ user, onLogout }) {
                 <MenuIcon type="contact" />
                 <span>Contact Us</span>
               </Link>
+
+              <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Appearance
+                </p>
+                <div
+                  role="group"
+                  aria-label="Theme selection"
+                  className="mt-2 grid grid-cols-3 gap-1.5 px-1"
+                >
+                  {THEME_MODES.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setTheme(m.id)}
+                      aria-pressed={theme === m.id}
+                      className={`rounded-md py-1.5 text-xs font-semibold transition ${
+                        theme === m.id
+                          ? 'bg-[#1C2B3A] text-white dark:bg-[#00BCD4] dark:text-[#0B0F17]'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </nav>
 
             {user && (
-              <div className="border-t border-slate-200 p-3">
+              <div className="border-t border-slate-200 p-3 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={handleDrawerLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
                 >
                   <MenuIcon type="logout" />
                   <span>Logout</span>

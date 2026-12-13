@@ -140,7 +140,7 @@ describe('Navbar & Right-Side App Drawer', () => {
     );
     const drawer = screen.getByRole('dialog');
 
-    expect(within(drawer).getByRole('link', { name: /home \/ events/i })).toBeInTheDocument();
+    expect(within(drawer).getByRole('link', { name: /home \/ explore events/i })).toBeInTheDocument();
     expect(within(drawer).getByRole('link', { name: /account/i })).toBeInTheDocument();
     expect(within(drawer).getByRole('link', { name: /admin console/i })).toBeInTheDocument();
     expect(within(drawer).getByRole('link', { name: /contact us/i })).toBeInTheDocument();

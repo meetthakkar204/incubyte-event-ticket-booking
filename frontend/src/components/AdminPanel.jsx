@@ -299,19 +299,19 @@ export default function AdminPanel({ onChanged }) {
       : '';
 
   return (
-    <div className="space-y-6 bg-[#F8FAFC] text-[#1C2B3A]">
+    <div className="space-y-6 text-[#0F172A] dark:text-slate-100">
       <form
         onSubmit={handleCreateSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#131A26]"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-semibold text-[#1C2B3A]">Create New Event</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">Create New Event</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Select a category, state, and city so buyers can filter events easily.
             </p>
           </div>
-          <span className="rounded-full bg-[#00BCD4]/10 px-2.5 py-1 text-xs font-medium text-[#1C2B3A]">
+          <span className="rounded-full bg-[#00BCD4]/10 px-2.5 py-1 text-xs font-medium text-[#0891B2] dark:text-cyan-300">
             INR (₹)
           </span>
         </div>
@@ -527,7 +527,7 @@ export default function AdminPanel({ onChanged }) {
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-[#1C2B3A]">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">
             Manage Events ({adminEvents.length})
           </h3>
         </div>
@@ -535,23 +535,23 @@ export default function AdminPanel({ onChanged }) {
         {adminEvents.map((ev) => (
           <div
             key={ev.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#131A26]"
           >
             <div className="space-y-0.5">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold text-[#1C2B3A]">{ev.name}</p>
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                <p className="font-semibold text-[#0F172A] dark:text-slate-100">{ev.name}</p>
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {ev.event_code}
                 </span>
                 {ev.category && (
-                  <span className="rounded bg-[#00BCD4]/15 px-2 py-0.5 text-xs font-medium text-[#1C2B3A]">
+                  <span className="rounded bg-[#00BCD4]/15 px-2 py-0.5 text-xs font-medium text-[#0891B2] dark:text-cyan-300">
                     {ev.category}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {ev.venue} · {ev.seats_available} / {ev.total_seats} seats available ·{' '}
-                <span className="font-semibold text-[#1C2B3A]">
+                <span className="font-semibold text-[#0F172A] dark:text-slate-100">
                   ₹{Number(ev.ticket_price).toLocaleString('en-IN')}
                 </span>
               </p>
@@ -561,14 +561,14 @@ export default function AdminPanel({ onChanged }) {
               <button
                 type="button"
                 onClick={() => openEditModal(ev)}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-[#1C2B3A] transition hover:bg-slate-50"
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-[#0F172A] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 Edit
               </button>
               <button
                 type="button"
                 onClick={() => requestDelete(ev)}
-                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
               >
                 Delete
               </button>
@@ -578,19 +578,19 @@ export default function AdminPanel({ onChanged }) {
       </div>
 
       {editingEvent && editForm && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/60 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#131A26]">
+            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <div>
-                <h3 className="text-base font-semibold text-[#1C2B3A]">Edit Event Details</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">Edit Event Details</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Update event information, location, schedule, pricing, and seat counts.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={closeEditModal}
-                className="rounded-lg px-2.5 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="rounded-lg px-2.5 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 ✕
               </button>
@@ -823,17 +823,17 @@ export default function AdminPanel({ onChanged }) {
       )}
 
       {confirmState && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
-            <h4 className="text-base font-semibold text-[#1C2B3A]">{confirmState.title}</h4>
-            <p className="mt-2 text-sm text-slate-600">{confirmState.message}</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+          <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-[#131A26]">
+            <h4 className="text-base font-semibold text-[#0F172A] dark:text-slate-100">{confirmState.title}</h4>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{confirmState.message}</p>
 
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setConfirmState(null)}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Cancel
               </button>
