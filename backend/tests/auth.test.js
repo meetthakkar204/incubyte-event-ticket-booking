@@ -74,6 +74,36 @@ describe('Authentication API & Middleware', () => {
 
       expect(res.status).toBe(400);
     });
+
+    it('ignores role: "admin" in request body and always assigns role "user"', async () => {
+      pool.query
+        .mockResolvedValueOnce({ rows: [] }) // no existing user
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              id: 2,
+              name: 'Mallory',
+              email: 'mallory@example.com',
+              role: 'user',
+              created_at: new Date().toISOString(),
+            },
+          ],
+        });
+
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Mallory',
+          email: 'mallory@example.com',
+          password: 'password123',
+          role: 'admin',
+        });
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.role).toBe('user');
+      expect(pool.query).toHaveBeenCalledTimes(2);
+      expect(pool.query.mock.calls[1][1][3]).toBe('user');
+    });
   });
 
   describe('POST /api/auth/login', () => {

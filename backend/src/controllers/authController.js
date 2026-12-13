@@ -5,7 +5,7 @@ const { pool } = require('../config/db');
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function register(req, res) {
-  const { name, email, password, role } = req.body || {};
+  const { name, email, password } = req.body || {};
 
   if (
     typeof name !== 'string' ||
@@ -21,7 +21,7 @@ async function register(req, res) {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
-  const userRole = role === 'admin' ? 'admin' : 'user';
+  const userRole = 'user';
 
   try {
     const existing = await pool.query(

@@ -185,13 +185,25 @@ const SAMPLE_EVENTS = [
 ];
 
 async function seed() {
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@ticketsetu.in';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!adminPassword || !adminPassword.trim()) {
+    console.error(
+      'Seed failed: SEED_ADMIN_PASSWORD environment variable is required.'
+    );
+    process.exitCode = 1;
+    await pool.end();
+    return;
+  }
+
   try {
-    const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
+    const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
     await pool.query(
       `INSERT INTO users (name, email, password_hash, role)
        VALUES ($1, $2, $3, 'admin')
-       ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin'`,
-      ['TicketSetu Admin', 'admin@ticketsetu.in', adminPasswordHash]
+       ON CONFLICT (email) DO NOTHING`,
+      ['TicketSetu Admin', adminEmail, adminPasswordHash]
     );
 
     for (const ev of SAMPLE_EVENTS) {

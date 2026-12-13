@@ -100,6 +100,20 @@ describe('Events API', () => {
 
       expect(res.status).toBe(400);
     });
+
+    it('rejects past event_datetime with 400', async () => {
+      const pastDate = new Date(Date.now() - 86400000).toISOString();
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          ...validEvent,
+          event_datetime: pastDate,
+        });
+
+      expect(res.status).toBe(400);
+      expect(pool.query).not.toHaveBeenCalled();
+    });
   });
 
   describe('GET /api/events', () => {
@@ -225,6 +239,19 @@ describe('Events API', () => {
         });
 
       expect(res.status).toBe(409);
+    });
+
+    it('rejects updating event_datetime to a past date with 400', async () => {
+      const pastDate = new Date(Date.now() - 86400000).toISOString();
+      const res = await request(app)
+        .put('/api/events/1')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          event_datetime: pastDate,
+        });
+
+      expect(res.status).toBe(400);
+      expect(pool.query).not.toHaveBeenCalled();
     });
   });
 

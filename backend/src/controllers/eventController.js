@@ -1,5 +1,16 @@
 const { pool } = require('../config/db');
 
+function validateFutureDatetime(value) {
+  const parsed = new Date(value);
+  if (!value || Number.isNaN(parsed.getTime())) {
+    return 'Valid event_datetime is required';
+  }
+  if (parsed <= new Date()) {
+    return 'event_datetime must be in the future';
+  }
+  return null;
+}
+
 async function getUpcomingEvents(req, res) {
   try {
     const result = await pool.query(
@@ -114,6 +125,11 @@ async function createEvent(req, res) {
     });
   }
 
+  const dateError = validateFutureDatetime(event_datetime);
+  if (dateError) {
+    return res.status(400).json({ error: dateError });
+  }
+
   try {
     const result = await pool.query(
       `INSERT INTO events (event_code, name, venue, category, event_datetime, ticket_price, total_seats, seats_available)
@@ -149,6 +165,13 @@ async function updateEvent(req, res) {
     ticket_price,
     total_seats,
   } = req.body || {};
+
+  if (event_datetime !== undefined) {
+    const dateError = validateFutureDatetime(event_datetime);
+    if (dateError) {
+      return res.status(400).json({ error: dateError });
+    }
+  }
 
   try {
     const result = await pool.query(
